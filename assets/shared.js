@@ -36,8 +36,14 @@
   if (oldFooter) oldFooter.replaceWith(footer);
   else document.body.append(footer);
   function count() {
-    header.querySelector(".n-cart").textContent =
-      "سبد خرید (" + shop.count().toLocaleString("fa-IR") + ")";
+    const total = shop.count();
+    const badge = header.querySelector(".n-cart-count");
+    badge.textContent = total.toLocaleString("fa-IR");
+    badge.hidden = total === 0;
+    header.querySelector(".n-cart").setAttribute(
+      "aria-label",
+      "سبد خرید، " + total.toLocaleString("fa-IR") + " کالا",
+    );
   }
   count();
   parent.addEventListener("shopchange", count);
