@@ -19,19 +19,45 @@
   header.before(banner);
   const footer = document.createElement("footer");
   footer.className = "n-footer";
-  footer.innerHTML =
-    "<span>نامیرا · گل و هدیه</span>" +
-    [
-      ["delivery", "ارسال"],
-      ["international", "سفارش از خارج"],
-      ["track-order", "پیگیری آزمایشی"],
-      ["about", "درباره نامیرا"],
-      ["faq", "پرسش‌های متداول"],
-      ["terms", "شرایط"],
-      ["privacy", "حریم خصوصی"],
-    ]
-      .map(([url, label]) => '<a href="/' + url + '/">' + label + "</a>")
-      .join("");
+  footer.innerHTML = `
+    <div class="n-footer-main">
+      <section class="n-footer-brand" aria-labelledby="footer-brand-title">
+        <a class="n-footer-wordmark" href="/" aria-label="نامیرا، صفحه اصلی">
+          <span id="footer-brand-title">نامیرا</span>
+          <small lang="en" dir="ltr">NAMIRA</small>
+        </a>
+        <p>گل‌های ماندگار، دسته‌گل‌های طبیعی و هدیه‌هایی برای لحظه‌های خاص.</p>
+        <a class="n-footer-cta" href="/collections/luxury/">دیدن کالکشن نامیرا <span aria-hidden="true">←</span></a>
+      </section>
+      <nav class="n-footer-group" aria-label="دسته‌بندی محصولات">
+        <h2>فروشگاه</h2>
+        <a href="/flowers/">گل‌ها</a>
+        <a href="/preserved-flowers/">گل نامیرا</a>
+        <a href="/gifts/">کیک و شکلات</a>
+        <a href="/occasions/">خرید بر اساس مناسبت</a>
+      </nav>
+      <nav class="n-footer-group" aria-label="راهنمای خرید">
+        <h2>راهنمای خرید</h2>
+        <a href="/delivery/">ارسال و تحویل</a>
+        <a href="/international/">سفارش از خارج کشور</a>
+        <a href="/track-order/">پیگیری سفارش آزمایشی</a>
+        <a href="/payment-information/">اطلاعات پرداخت</a>
+      </nav>
+      <nav class="n-footer-group" aria-label="اطلاعات نامیرا">
+        <h2>همراه شما</h2>
+        <a href="/about/">درباره نامیرا</a>
+        <a href="/contact/">تماس با ما</a>
+        <a href="/faq/">پرسش‌های متداول</a>
+        <a href="/privacy/">حریم خصوصی</a>
+        <a href="/terms/">شرایط استفاده</a>
+      </nav>
+    </div>
+    <div class="n-footer-bottom">
+      <span>© نامیرا · تمامی حقوق محفوظ است.</span>
+      <span class="n-footer-note">این وب‌سایت نسخهٔ نمایشی طراحی است.</span>
+      <a href="#top" class="n-footer-top">بازگشت به بالا <span aria-hidden="true">↑</span></a>
+    </div>`;
+
   const oldFooter = document.querySelector("footer,.foot");
   if (oldFooter) oldFooter.replaceWith(footer);
   else document.body.append(footer);
