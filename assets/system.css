@@ -645,7 +645,6 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
 }
 
 .pdp .crumb-arrow { display: inline-block; margin-inline: 5px; }
-.pdp .pdp-details-link { display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; color: var(--accent); text-underline-offset: 4px; }
 .pdp .choice button.color-swatch {
   display: inline-grid;
   place-items: center;
@@ -661,8 +660,6 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
 .pdp .color-swatch[data-color="red"] span { background: #771b32; }
 .pdp .color-swatch[data-color="white"] span { background: #fff9f0; }
 .pdp .choice button[data-size] { min-width: 76px; min-height: 44px; border-radius: 4px; }
-.pdp .pdp-information { scroll-margin-top: 24px; align-items: start; }
-.pdp .pdp-information > details > summary { padding-block: 10px; font-weight: 600; cursor: pointer; }
 .pdp #addons { margin-block: 42px 28px; padding: clamp(16px, 3vw, 34px); }
 .pdp #addons .addgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
 .pdp #addons .addcard { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
@@ -672,7 +669,6 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
 .pdp #addons .addcard .stepper { max-width: 100%; }
 .pdp #gift-feedback { margin: 0; color: var(--accent); }
 @media (max-width: 767px) {
-  .pdp .pdp-information { grid-template-columns: 1fr; }
   .pdp #addons .addactions { padding-bottom: 12px; }
 }
 
@@ -680,8 +676,58 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
 .pdp #variants .field { margin: 0; }
 body.pdp[data-theme] .choice button.color-swatch { min-width: 36px; min-height: 36px; width: 36px; height: 36px; padding: 4px; }
 .pdp .color-swatch span { width: 22px; height: 22px; }
-.pdp .buy .pdp-information { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0 22px; }
-.pdp .buy .pdp-information .detailpanel { padding: 10px 14px; }
-.pdp .buy .pdp-information dl { margin-block: 8px; }
 .pdp #addons .gift-add { width: 100%; margin-top: 6px; }
 @media(max-width:767px) { .pdp .fixedbar { display: none !important; } }
+
+/* Purchase controls start at the right edge of the RTL desktop grid. */
+@media (min-width: 768px) {
+  .pdp:not(.mobile) .product {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "title gallery" "buy gallery";
+    column-gap: clamp(28px, 4vw, 60px);
+  }
+}
+.pdp .pdp-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+  margin-block-start: clamp(28px, 4vw, 58px);
+}
+.pdp .product-info-card {
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.pdp .product-info-card h2 {
+  margin: 0 0 16px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--accent);
+  font-size: clamp(1.14rem, 1.6vw, 1.45rem);
+}
+.pdp #description { margin: 0 0 16px; color: var(--muted); }
+.pdp .product-info-card table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .9375rem;
+  line-height: 1.85;
+}
+.pdp .product-info-card :is(th, td) {
+  padding: 12px;
+  border-block-start: 1px solid var(--line);
+  vertical-align: top;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.pdp .product-info-card th { width: 33%; background: var(--panel); font-weight: 600; }
+.pdp .product-info-card a, .pdp #deliverycheck summary { color: var(--accent); }
+.pdp #deliverycheck { margin-block-start: 6px; }
+.pdp #deliverycheck select { max-width: 100%; }
+@media (max-width: 767px) {
+  .pdp .pdp-information { grid-template-columns: 1fr; }
+  .pdp .product-info-card :is(th, td) { padding: 10px 8px; }
+}
