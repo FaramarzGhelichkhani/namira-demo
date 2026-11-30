@@ -361,85 +361,179 @@
     };
   }
   function listing() {
-    const titles = {
-      "/flowers/": "گل‌ها",
-      "/preserved-flowers/": "گل نامیرا",
-      "/gifts/": "هدایا",
-      "/collections/luxury/": "کالکشن لوکس",
-      "/occasions/": "برای یک مناسبت به‌یادماندنی",
-      "/search/": "نتایج جست‌وجو",
+    const routes = {
+      "/flowers/": { title: "گل‌ها", allowed: ["fresh", "preserved"] },
+      "/flowers/bouquets/": { title: "دسته گل", allowed: ["fresh"] },
+      "/flowers/flower-boxes/": { title: "باکس گل", allowed: ["preserved"] },
+      "/flowers/vases/": { title: "گل و گلدان", allowed: [] },
+      "/preserved-flowers/": { title: "گل نامیرا", allowed: ["preserved"] },
+      "/gifts/": { title: "هدایا", allowed: ["cake", "choc"] },
+      "/gifts/cakes/": { title: "کیک", allowed: ["cake"] },
+      "/gifts/chocolates/": { title: "شکلات", allowed: ["choc"] },
+      "/collections/luxury/": { title: "کالکشن لوکس" },
+      "/occasions/": { title: "مناسبت‌ها" },
+      "/search/": { title: "نتایج جست‌وجو" },
     };
-    root.innerHTML =
-      "<h1>" +
-      (titles[path] || "گل و هدیه") +
-      '</h1><form class="n-tools" id="filters"><label>جست‌وجو<input name="q" value="' +
-      escape(route.searchParams.get("q") || "") +
-      '"></label><label>حداکثر قیمت<input type="number" min="0" name="max" placeholder="تومان"></label><label>نوع محصول<select name="category"><option value="">همه محصولات</option><option value="preserved">گل نامیرا</option><option value="fresh">گل طبیعی</option><option value="cake">کیک</option><option value="choc">شکلات</option></select></label><label>مرتب‌سازی<select name="sort"><option value="">پیشنهاد نامیرا</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select></label><button>اعمال</button><button type="reset">پاک‌کردن فیلتر</button></form><p id="results-count" aria-live="polite"></p><div class="n-grid" id="products"></div><div class="n-pager" id="pager"></div>';
+    const routeInfo = routes[path] || { title: "گل و هدیه" };
+    const query = route.searchParams.get("q") || "";
+    const categories = [
+      ["preserved", "گل نامیرا"],
+      ["fresh", "گل طبیعی"],
+      ["cake", "کیک"],
+      ["choc", "شکلات"],
+    ];
+    root.classList.add("n-listing");
+    root.innerHTML = `
+      <div class="plp-heading">
+        <p class="plp-breadcrumb"><a href="/">خانه</a><span aria-hidden="true"> / </span>${escape(routeInfo.title)}</p>
+        <h1>${escape(routeInfo.title)}</h1>
+      </div>
+      <div class="plp-layout">
+        <aside class="plp-sidebar" aria-label="فیلتر محصولات">
+          <form id="filters" class="plp-filters">
+            <div class="plp-filter-header"><h2>فیلترها</h2><button type="button" class="plp-close" aria-label="بستن فیلترها">×</button></div>
+            <label>جست‌وجو در محصولات<input name="q" type="search" placeholder="نام محصول" value="${escape(query)}"></label>
+            <label>نوع محصول<select name="category"><option value="">همه محصولات</option>${categories.map(([value,label]) => '<option value="' + value + '">' + label + '</option>').join("")}</select></label>
+            <label>حداکثر قیمت <span class="plp-unit">تومان</span><input name="max" type="number" min="0" step="any" inputmode="numeric" placeholder="بدون محدودیت"></label>
+            <div class="plp-filter-actions"><button type="submit" class="primary">نمایش محصولات</button><button type="reset">پاک کردن فیلترها</button></div>
+          </form>
+        </aside>
+        <section class="plp-results" aria-label="محصولات">
+          <div class="plp-toolbar">
+            <button type="button" class="plp-open" aria-haspopup="dialog" aria-controls="filter-dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg> فیلترها <span class="plp-filter-count" hidden></span>
+            </button>
+            <p id="results-count" aria-live="polite"></p>
+            <label class="plp-sort">مرتب‌سازی
+              <select id="sort" aria-label="مرتب‌سازی محصولات"><option value="">پیشنهاد نامیرا</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select>
+            </label>
+          </div>
+          <div id="active-filters" class="plp-active" aria-label="فیلترهای فعال"></div>
+          <div class="n-grid" id="products"></div>
+          <div class="n-pager" id="pager"></div>
+        </section>
+      </div>
+      <dialog id="filter-dialog" class="plp-dialog" aria-label="فیلتر محصولات"></dialog>`;
+    const form = root.querySelector("#filters");
+    const sidebar = root.querySelector(".plp-sidebar");
+    const dialog = root.querySelector("#filter-dialog");
+    const openButton = root.querySelector(".plp-open");
+    const sort = root.querySelector("#sort");
+    const categoryNames = Object.fromEntries(categories);
+    let applied = { q: query, category: "", max: "" };
     let page = 1;
-    const form = root.querySelector("form");
-    if (path.includes("preserved")) form.category.value = "preserved";
-    if (path.includes("cakes")) form.category.value = "cake";
-    if (path.includes("chocolates")) form.category.value = "choc";
+
+    function readFilters() {
+      return {
+        q: form.elements.q.value.trim(),
+        category: form.elements.category.value,
+        max: form.elements.max.value,
+      };
+    }
+    function restoreFilters() {
+      Object.entries(applied).forEach(([key, value]) => {
+        form.elements[key].value = value;
+      });
+    }
+    function moveFilters() {
+      if (matchMedia("(max-width: 767px)").matches) {
+        dialog.append(form);
+      } else {
+        if (dialog.open) dialog.close();
+        sidebar.append(form);
+      }
+    }
+    const mobile = matchMedia("(max-width: 767px)");
+    mobile.addEventListener("change", moveFilters);
+    addEventListener("unload", () => mobile.removeEventListener("change", moveFilters));
+    moveFilters();
+
+    openButton.onclick = () => {
+      restoreFilters();
+      dialog.showModal();
+      dialog.querySelector(".plp-close").focus();
+    };
+    dialog.querySelector(".plp-close")?.addEventListener("click", () => dialog.close());
+    form.querySelector(".plp-close").onclick = () => dialog.close();
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        dialog.close();
+      }
+    });
+    dialog.addEventListener("close", () => {
+      restoreFilters();
+      if (mobile.matches) openButton.focus();
+    });
+
     function render() {
-      const values = Object.fromEntries(new FormData(form));
-      let products = S.catalog.filter(
-        (p) =>
-          (!values.q || p.name.includes(values.q)) &&
-          (!values.max || p.price <= Number(values.max)) &&
-          (!values.category || p.category === values.category),
+      let products = S.catalog.filter((product) =>
+        (!routeInfo.allowed || routeInfo.allowed.includes(product.category)) &&
+        (!applied.q || product.name.includes(applied.q)) &&
+        (!applied.max || product.price <= Number(applied.max)) &&
+        (!applied.category || product.category === applied.category)
       );
-      if (path === "/gifts/")
-        products = products.filter((p) => ["cake", "choc"].includes(p.id));
-      if (path === "/flowers/")
-        products = products.filter((p) =>
-          ["fresh", "preserved"].includes(p.id),
-        );
-      if (values.sort)
-        products.sort((a, b) =>
-          values.sort === "low" ? a.price - b.price : b.price - a.price,
-        );
-      root.querySelector("#results-count").textContent =
-        products.length.toLocaleString("fa-IR") + " محصول";
+      if (sort.value) {
+        products.sort((a, b) => sort.value === "low" ? a.price - b.price : b.price - a.price);
+      }
+      root.querySelector("#results-count").textContent = products.length.toLocaleString("fa-IR") + " محصول";
+      const active = [
+        applied.q && ["q", "جست‌وجو: " + applied.q],
+        applied.category && ["category", categoryNames[applied.category]],
+        applied.max && ["max", "تا " + money(Number(applied.max))],
+      ].filter(Boolean);
+      const count = root.querySelector(".plp-filter-count");
+      count.hidden = !active.length;
+      count.textContent = active.length.toLocaleString("fa-IR");
+      root.querySelector("#active-filters").innerHTML = active.map(([key, label]) =>
+        '<button type="button" data-clear-filter="' + key + '" aria-label="حذف فیلتر ' + escape(label) + '">' +
+        escape(label) + ' <span aria-hidden="true">×</span></button>'
+      ).join("");
+      root.querySelectorAll("[data-clear-filter]").forEach((button) => {
+        button.onclick = () => {
+          applied[button.dataset.clearFilter] = "";
+          restoreFilters();
+          page = 1;
+          render();
+        };
+      });
       const total = Math.ceil(products.length / 3);
       page = Math.max(1, Math.min(page, total));
       root.querySelector("#products").innerHTML = products.length
-        ? products
-            .slice((page - 1) * 3, page * 3)
-            .map(card)
-            .join("")
-        : "<p>محصولی با این انتخاب‌ها پیدا نشد. فیلترها را تغییر دهید.</p>";
-      root.querySelector("#pager").innerHTML =
-        total > 1
-          ? Array.from(
-              { length: total },
-              (_, i) =>
-                '<button data-page="' +
-                (i + 1) +
-                '" aria-pressed="' +
-                (page === i + 1) +
-                '">' +
-                (i + 1).toLocaleString("fa-IR") +
-                "</button>",
-            ).join("")
-          : "";
-      root.querySelectorAll("[data-page]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            page = Number(b.dataset.page);
-            render();
-          }),
-      );
+        ? products.slice((page - 1) * 3, page * 3).map(card).join("")
+        : '<div class="plp-empty"><h2>محصولی پیدا نشد</h2><p>فیلترها یا عبارت جست‌وجو را تغییر دهید.</p><button type="button" id="clear-empty">پاک کردن فیلترها</button></div>';
+      root.querySelector("#clear-empty")?.addEventListener("click", () => {
+        applied = { q: "", category: "", max: "" };
+        restoreFilters();
+        page = 1;
+        render();
+      });
+      root.querySelector("#pager").innerHTML = total > 1
+        ? Array.from({ length: total }, (_, i) => '<button type="button" data-page="' + (i + 1) +
+          '" aria-label="صفحه ' + (i + 1).toLocaleString("fa-IR") + '" aria-pressed="' +
+          (page === i + 1) + '">' + (i + 1).toLocaleString("fa-IR") + "</button>").join("")
+        : "";
+      root.querySelectorAll("[data-page]").forEach((button) => {
+        button.onclick = () => { page = Number(button.dataset.page); render(); };
+      });
     }
-    form.onsubmit = (e) => {
-      e.preventDefault();
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      applied = readFilters();
+      page = 1;
+      if (dialog.open) dialog.close();
+      render();
+    };
+    form.onreset = (event) => {
+      event.preventDefault();
+      applied = { q: "", category: "", max: "" };
+      restoreFilters();
       page = 1;
       render();
     };
-    form.onreset = () =>
-      setTimeout(() => {
-        page = 1;
-        render();
-      }, 0);
+    sort.onchange = () => { page = 1; render(); };
     render();
   }
   function tracking() {
