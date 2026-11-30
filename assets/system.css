@@ -675,3 +675,13 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
   .pdp .pdp-information { grid-template-columns: 1fr; }
   .pdp #addons .addactions { padding-bottom: 12px; }
 }
+
+.pdp #variants { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; }
+.pdp #variants .field { margin: 0; }
+body.pdp[data-theme] .choice button.color-swatch { min-width: 36px; min-height: 36px; width: 36px; height: 36px; padding: 4px; }
+.pdp .color-swatch span { width: 22px; height: 22px; }
+.pdp .buy .pdp-information { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0 22px; }
+.pdp .buy .pdp-information .detailpanel { padding: 10px 14px; }
+.pdp .buy .pdp-information dl { margin-block: 8px; }
+.pdp #addons .gift-add { width: 100%; margin-top: 6px; }
+@media(max-width:767px) { .pdp .fixedbar { display: none !important; } }
