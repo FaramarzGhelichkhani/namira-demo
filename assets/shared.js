@@ -18,26 +18,25 @@
     "دموی طراحی · محصولات، قیمت‌ها و سفارش‌ها آزمایشی‌اند. از اطلاعات نمونه استفاده کنید.";
   header.before(banner);
 
-  // Set to null between campaigns.
-  const occasionBanner = {
-    title: "برای روز مادر",
-    action: "انتخاب گل برای مادر",
-    href: "/flowers/",
-    image: "bouquet",
-  };
-  if (occasionBanner && document.querySelector("main .herotext")) {
-    const campaign = document.createElement("a");
-    campaign.className = "n-occasion-banner";
-    campaign.href = occasionBanner.href;
-    const photo = document.createElement("img");
-    photo.alt = "";
-    const title = document.createElement("strong");
-    title.textContent = occasionBanner.title;
-    const action = document.createElement("span");
-    action.textContent = occasionBanner.action + " ←";
-    photo.src = shop.image(occasionBanner.image);
-    campaign.append(photo, title, action);
-    header.after(campaign);
+  const hero = document.querySelector("main .hero");
+  const campaign = parent.Shop.campaign;
+  if (hero && hero.querySelector(".herotext") && campaign) {
+    const copy = hero.querySelector(".herotext");
+    const title = document.createElement("h1");
+    const description = document.createElement("p");
+    const action = document.createElement("a");
+    const image = document.createElement("img");
+    title.textContent = campaign.title;
+    description.textContent = campaign.description;
+    action.textContent = campaign.action;
+    action.href = campaign.href;
+    action.className = "btn primary";
+    image.src = campaign.image;
+    image.alt = campaign.alt;
+    image.className = "campaign-photo";
+    copy.replaceChildren(title, description, action);
+    hero.querySelector(".placeholder").replaceWith(image);
+    hero.classList.add("campaign-hero");
   }
   const footer = document.createElement("footer");
   footer.className = "n-footer";

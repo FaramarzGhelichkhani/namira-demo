@@ -362,6 +362,7 @@
   }
   function listing() {
     const routes = {
+      "/products/": { title: "همه محصولات" },
       "/flowers/": { title: "گل‌ها", allowed: ["fresh", "preserved"] },
       "/flowers/bouquets/": { title: "دسته گل", allowed: ["fresh"] },
       "/flowers/flower-boxes/": { title: "باکس گل", allowed: ["preserved"] },

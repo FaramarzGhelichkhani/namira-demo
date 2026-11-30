@@ -90,3 +90,13 @@ window.Shop = (() => {
     product: (id) => catalog.find((x) => x.id === id),
   };
 })();
+
+// Set to null to display the evergreen homepage hero.
+window.Shop.campaign = {
+  title: "برای روز مادر",
+  description: "از یک دسته‌گل تازه تا باکس رز ماندگار، هدیه‌ای برای مادر انتخاب کنید.",
+  action: "مشاهده هدیه‌های مناسبتی",
+  href: "/occasions/",
+  image: "assets/f76301c34d04d7d4.jpg",
+  alt: "دسته‌گل طبیعی با گل‌های صورتی",
+};

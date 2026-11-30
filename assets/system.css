@@ -625,21 +625,21 @@ body[data-theme="atelier"] .n-search .n-search-submit:disabled { color:var(--mut
   .plp-dialog .plp-filter-actions { position: sticky; bottom: 0; background: var(--bg); padding-top: 12px; }
 }
 
-.n-occasion-banner {
+
+body[data-theme] .campaign-hero {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: clamp(12px, 3vw, 40px);
-  padding-inline-end: clamp(16px, 5vw, 80px);
-  background: var(--foot);
-  color: var(--footink);
-  text-decoration: none;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  background: var(--panel);
+  align-items: stretch;
 }
-.n-occasion-banner img { width: clamp(78px, 16vw, 230px); height: 84px; object-fit: cover; object-position: center 45%; }
-.n-occasion-banner strong { font-size: clamp(17px, 2vw, 27px); font-weight: 400; }
-.n-occasion-banner span { font-size: 13px; text-decoration: underline; text-underline-offset: 5px; }
-.n-occasion-banner:hover { color: var(--footink); }
-@media (max-width: 600px) {
-  .n-occasion-banner img { height: 68px; }
-  .n-occasion-banner span { font-size: 12px; }
+.campaign-hero .campaign-photo { width: 100%; height: clamp(330px, 32vw, 470px); object-fit: cover; }
+body[data-theme] .collection-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(16px,3vw,38px); }
+body[data-theme] .collection-feature { display: flex; flex-direction: column-reverse; border: 0; background: var(--panel); }
+body[data-theme] .collection-feature .placeholder { width: 100%; height: clamp(175px,20vw,300px); }
+body[data-theme] .collection-feature .body { padding: clamp(18px,2.6vw,36px); gap: 10px; align-content: start; }
+body[data-theme] .collection-feature .btn { justify-self: start; }
+@media (max-width: 700px) {
+  body[data-theme] .campaign-hero { grid-template-columns: 1fr; }
+  .campaign-hero .campaign-photo { grid-row: 1; height: clamp(185px,52vw,285px); }
+  body[data-theme] .collection-pair { grid-template-columns: 1fr; }
 }
