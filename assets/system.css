@@ -563,3 +563,12 @@ body[data-theme] .n-card:hover img {
 @media (prefers-reduced-motion: reduce) {
   .n-mobile-drawer[open] { animation: none; }
 }
+
+.n-search { position:relative; gap:0 }
+.n-search input { padding-left:52px }
+.n-search .n-search-submit { position:absolute; left:3px; top:50%; transform:translateY(-50%); display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; min-height:0; padding:0; border:0; background:transparent; color:var(--accent) }
+.n-search .n-search-submit svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round }
+.n-search .n-search-submit:disabled { color:var(--muted); opacity:.5; cursor:default }
+body[data-theme="atelier"] .n-search .n-search-submit:not(.primary) { background:transparent; color:var(--accent) }
+body[data-theme="atelier"] .n-search .n-search-submit:disabled { color:var(--muted) }
+@media(min-width:768px){.n-search{margin-inline-start:24px}}
