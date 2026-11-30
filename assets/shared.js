@@ -17,6 +17,28 @@
   banner.textContent =
     "دموی طراحی · محصولات، قیمت‌ها و سفارش‌ها آزمایشی‌اند. از اطلاعات نمونه استفاده کنید.";
   header.before(banner);
+
+  // Set to null between campaigns.
+  const occasionBanner = {
+    title: "برای روز مادر",
+    action: "انتخاب گل برای مادر",
+    href: "/flowers/",
+    image: "bouquet",
+  };
+  if (occasionBanner && document.querySelector("main .herotext")) {
+    const campaign = document.createElement("a");
+    campaign.className = "n-occasion-banner";
+    campaign.href = occasionBanner.href;
+    const photo = document.createElement("img");
+    photo.alt = "";
+    const title = document.createElement("strong");
+    title.textContent = occasionBanner.title;
+    const action = document.createElement("span");
+    action.textContent = occasionBanner.action + " ←";
+    photo.src = shop.image(occasionBanner.image);
+    campaign.append(photo, title, action);
+    header.after(campaign);
+  }
   const footer = document.createElement("footer");
   footer.className = "n-footer";
   footer.innerHTML = `
