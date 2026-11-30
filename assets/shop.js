@@ -18,14 +18,6 @@
         })[c],
     );
   const link = (url, label) => '<a href="' + url + '">' + label + "</a>";
-  const card = (p) => {
-    const usd = S.usdPrice(p.id, p.id === "rose" ? "red-small" : "standard");
-    return `<article class="catalog-tile"><a href="/product/${p.slug}/" aria-label="سفارش ${escape(p.name)}">
-      <img src="${S.image(p.image)}" alt="${escape(p.name)}" loading="lazy">
-      <div class="catalog-copy"><h2>${escape(p.name)}</h2><small lang="en" dir="ltr">${escape(p.english)}</small>
-      <div class="catalog-prices"><strong>${money(p.price)}</strong><bdi dir="ltr">$${usd}</bdi></div>
-      <span class="catalog-order">سفارش محصول</span></div></a></article>`;
-  };
   function summary(useUsd = false) {
     const subtotal = useUsd ? S.subtotalUsd() : S.subtotal();
     const shipping = useUsd ? S.shippingUsd() : S.shipping();
@@ -501,7 +493,7 @@
       const total = Math.ceil(products.length / 12);
       page = Math.max(1, Math.min(page, total));
       root.querySelector("#products").innerHTML = products.length
-        ? products.slice((page - 1) * 12, page * 12).map(card).join("")
+        ? products.slice((page - 1) * 12, page * 12).map((product) => S.productCard(product)).join("")
         : '<div class="plp-empty"><h2>محصولی پیدا نشد</h2><p>فیلترها یا عبارت جست‌وجو را تغییر دهید.</p><button type="button" id="clear-empty">پاک کردن فیلترها</button></div>';
       root.querySelector("#clear-empty")?.addEventListener("click", () => {
         applied = { q: "", category: "", max: "" };

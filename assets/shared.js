@@ -172,5 +172,8 @@
   window.setStoreTheme = (t) => {
     document.body.dataset.theme = t;
     window.setTheme?.(t);
+    document.querySelectorAll("[data-catalog-image]").forEach((img) => {
+      img.src = shop.image(img.dataset.catalogImage);
+    });
   };
 })();
