@@ -33,8 +33,8 @@ Client feedback remains local and can be exported from the presentation panel.
 
 The existing concept photography is retained. Images and prices are illustrative.
 Size selections use the concept image and do not claim exact physical dimensions.
-The sample catalog currently has four product families. Photography for a larger
-catalog and real product specifications require a later content pass.
+The sample catalog includes 15 products. New demo products reuse concept
+photography. Production photos and specifications require a later content pass.
 The 3D experiences retain their existing conceptual geometry, WebGL renderer,
 fallback, and reduced-motion controls. Physical mobile GPU performance remains
 unverified.

@@ -18,18 +18,14 @@
         })[c],
     );
   const link = (url, label) => '<a href="' + url + '">' + label + "</a>";
-  const card = (p) =>
-    '<a class="n-card" href="/product/' +
-    p.slug +
-    '/"><img src="' +
-    S.image(p.image) +
-    '" alt="' +
-    p.name +
-    '" loading="lazy"><h2>' +
-    p.name +
-    "</h2><span>" +
-    money(p.price) +
-    "</span></a>";
+  const card = (p) => {
+    const usd = S.usdPrice(p.id, p.id === "rose" ? "red-small" : "standard");
+    return `<article class="catalog-tile"><a href="/product/${p.slug}/" aria-label="سفارش ${escape(p.name)}">
+      <img src="${S.image(p.image)}" alt="${escape(p.name)}" loading="lazy">
+      <div class="catalog-copy"><h2>${escape(p.name)}</h2><small lang="en" dir="ltr">${escape(p.english)}</small>
+      <div class="catalog-prices"><strong>${money(p.price)}</strong><bdi dir="ltr">$${usd}</bdi></div>
+      <span class="catalog-order">سفارش محصول</span></div></a></article>`;
+  };
   function summary(useUsd = false) {
     const subtotal = useUsd ? S.subtotalUsd() : S.subtotal();
     const shipping = useUsd ? S.shippingUsd() : S.shipping();
@@ -373,15 +369,17 @@
   function listing() {
     const routes = {
       "/products/": { title: "همه محصولات" },
-      "/flowers/": { title: "گل‌ها", allowed: ["fresh", "preserved"] },
+      "/flowers/": { title: "گل‌ها", allowed: ["fresh", "preserved", "vase"] },
       "/flowers/bouquets/": { title: "دسته گل", allowed: ["fresh"] },
       "/flowers/flower-boxes/": { title: "باکس گل", allowed: ["preserved"] },
-      "/flowers/vases/": { title: "گل و گلدان", allowed: [] },
+      "/flowers/vases/": { title: "گل و گلدان", allowed: ["vase"] },
       "/preserved-flowers/": { title: "گل نامیرا", allowed: ["preserved"] },
       "/gifts/": { title: "هدایا", allowed: ["cake", "choc"] },
       "/gifts/cakes/": { title: "کیک", allowed: ["cake"] },
       "/gifts/chocolates/": { title: "شکلات", allowed: ["choc"] },
-      "/collections/luxury/": { title: "کالکشن لوکس" },
+      "/collections/luxury/": { title: "کالکشن لوکس", allowed: ["preserved", "vase"] },
+      "/occasions/birthday/": { title: "هدیه تولد", occasion: "birthday" },
+      "/occasions/love/": { title: "هدیه عاشقانه و سالگرد", occasion: "love" },
       "/occasions/": { title: "مناسبت‌ها" },
       "/search/": { title: "نتایج جست‌وجو" },
     };
@@ -390,11 +388,21 @@
     const categories = [
       ["preserved", "گل نامیرا"],
       ["fresh", "گل طبیعی"],
+      ["vase", "گل و گلدان"],
       ["cake", "کیک"],
       ["choc", "شکلات"],
     ];
     root.classList.add("n-listing");
     root.innerHTML = `
+          <div class="plp-toolbar">
+            <button type="button" class="plp-open" aria-haspopup="dialog" aria-controls="filter-dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg> فیلترها <span class="plp-filter-count" hidden></span>
+            </button>
+            <p id="results-count" aria-live="polite"></p>
+            <label class="plp-sort">مرتب‌سازی
+              <select id="sort" aria-label="مرتب‌سازی محصولات"><option value="">پیشنهاد نامیرا</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select>
+            </label>
+          </div>
       <div class="plp-heading">
         <p class="plp-breadcrumb"><a href="/">خانه</a><span aria-hidden="true"> / </span>${escape(routeInfo.title)}</p>
         <h1>${escape(routeInfo.title)}</h1>
@@ -410,15 +418,6 @@
           </form>
         </aside>
         <section class="plp-results" aria-label="محصولات">
-          <div class="plp-toolbar">
-            <button type="button" class="plp-open" aria-haspopup="dialog" aria-controls="filter-dialog">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg> فیلترها <span class="plp-filter-count" hidden></span>
-            </button>
-            <p id="results-count" aria-live="polite"></p>
-            <label class="plp-sort">مرتب‌سازی
-              <select id="sort" aria-label="مرتب‌سازی محصولات"><option value="">پیشنهاد نامیرا</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select>
-            </label>
-          </div>
           <div id="active-filters" class="plp-active" aria-label="فیلترهای فعال"></div>
           <div class="n-grid" id="products"></div>
           <div class="n-pager" id="pager"></div>
@@ -446,19 +445,8 @@
         form.elements[key].value = value;
       });
     }
-    function moveFilters() {
-      if (matchMedia("(max-width: 767px)").matches) {
-        dialog.append(form);
-      } else {
-        if (dialog.open) dialog.close();
-        sidebar.append(form);
-      }
-    }
-    const mobile = matchMedia("(max-width: 767px)");
-    mobile.addEventListener("change", moveFilters);
-    addEventListener("unload", () => mobile.removeEventListener("change", moveFilters));
-    moveFilters();
-
+    dialog.append(form);
+    sidebar.remove();
     openButton.onclick = () => {
       restoreFilters();
       dialog.showModal();
@@ -475,11 +463,12 @@
     });
     dialog.addEventListener("close", () => {
       restoreFilters();
-      if (mobile.matches) openButton.focus();
+      openButton.focus();
     });
 
     function render() {
       let products = S.catalog.filter((product) =>
+        (!routeInfo.occasion || routeInfo.occasion === product.occasion) &&
         (!routeInfo.allowed || routeInfo.allowed.includes(product.category)) &&
         (!applied.q || product.name.includes(applied.q)) &&
         (!applied.max || product.price <= Number(applied.max)) &&
@@ -509,10 +498,10 @@
           render();
         };
       });
-      const total = Math.ceil(products.length / 3);
+      const total = Math.ceil(products.length / 12);
       page = Math.max(1, Math.min(page, total));
       root.querySelector("#products").innerHTML = products.length
-        ? products.slice((page - 1) * 3, page * 3).map(card).join("")
+        ? products.slice((page - 1) * 12, page * 12).map(card).join("")
         : '<div class="plp-empty"><h2>محصولی پیدا نشد</h2><p>فیلترها یا عبارت جست‌وجو را تغییر دهید.</p><button type="button" id="clear-empty">پاک کردن فیلترها</button></div>';
       root.querySelector("#clear-empty")?.addEventListener("click", () => {
         applied = { q: "", category: "", max: "" };

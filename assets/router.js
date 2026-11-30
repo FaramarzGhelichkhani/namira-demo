@@ -8,13 +8,8 @@
   };
   const pdp = (path) => {
     page = "pdp";
-    family = path.includes("natural-bouquet")
-      ? "fresh"
-      : path.includes("chocolate-cake")
-        ? "cake"
-        : path.includes("gift-chocolate")
-          ? "choc"
-          : "rose";
+    const slug = path.split("/")[2];
+    family = Shop.catalog.find(product => product.slug === slug)?.id || "rose";
     load();
   };
   window.openRoute = (path) => {
