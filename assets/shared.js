@@ -3,7 +3,7 @@
   const header = document.createElement("header");
   header.className = "n-header";
   header.innerHTML =
-    '<div class="n-top"><a class="n-brand" href="/">نامیرا<small>NAMIRA</small></a><button class="n-menu" aria-expanded="false" aria-controls="store-nav">منو</button><form class="n-search" role="search"><input name="q" aria-label="جست‌وجوی محصول" placeholder="جست‌وجوی گل و هدیه"><button>جست‌وجو</button></form><a href="/cart/" class="n-cart" aria-label="سبد خرید"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 6h3l3 15h14l4-11H9M12 26a1.5 1.5 0 1 0 0 .1M23 26a1.5 1.5 0 1 0 0 .1"/></svg><span class="n-cart-count" aria-live="polite"></span></a></div><nav class="n-nav" id="store-nav" aria-label="فروشگاه"><a href="/flowers/">گل‌ها</a><a href="/preserved-flowers/">گل نامیرا</a><a href="/occasions/">مناسبت‌ها</a><a href="/gifts/">هدایا</a><a href="/collections/luxury/">کالکشن لوکس</a><a href="/international/">سفارش از خارج</a></nav>';
+    '<div class="n-top"><a class="n-brand" href="/">نامیرا<small>NAMIRA</small></a><button class="n-menu" aria-expanded="false" aria-controls="store-nav">منو</button><form class="n-search" role="search"><input name="q" aria-label="جست‌وجوی محصول" placeholder="جست‌وجوی گل و هدیه"><button>جست‌وجو</button></form><a href="/account/" class="n-account" aria-label="حساب کاربری"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="10" r="5"/><path d="M6 27c0-6 4-9 10-9s10 3 10 9"/></svg></a><a href="/cart/" class="n-cart" aria-label="سبد خرید"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 6h3l3 15h14l4-11H9M12 26a1.5 1.5 0 1 0 0 .1M23 26a1.5 1.5 0 1 0 0 .1"/></svg><span class="n-cart-count" aria-live="polite"></span></a></div><nav class="n-nav" id="store-nav" aria-label="فروشگاه"><a href="/flowers/">گل‌ها</a><a href="/preserved-flowers/">گل نامیرا</a><a href="/occasions/">مناسبت‌ها</a><a href="/gifts/">هدایا</a><a href="/collections/luxury/">کالکشن لوکس</a><a href="/international/">سفارش از خارج</a></nav>';
   const old = document.querySelector(".head,.sitehead");
   if (old) {
     old.hidden = true;
@@ -76,10 +76,53 @@
   addEventListener("unload", () =>
     parent.removeEventListener("shopchange", count),
   );
-  header.querySelector(".n-menu").onclick = (e) => {
-    const open = header.querySelector("nav").classList.toggle("open");
-    e.currentTarget.setAttribute("aria-expanded", open);
+  const menuButton = header.querySelector(".n-menu");
+  menuButton.setAttribute("aria-haspopup", "dialog");
+  menuButton.setAttribute("aria-label", "باز کردن منو");
+  const menu = document.createElement("dialog");
+  menu.className = "n-mobile-drawer";
+  menu.id = "mobile-menu";
+  menu.setAttribute("aria-label", "منوی فروشگاه");
+  menu.innerHTML = `
+    <div class="n-drawer-header">
+      <span class="n-drawer-brand">نامیرا <small lang="en">NAMIRA</small></span>
+      <button type="button" class="n-drawer-close" aria-label="بستن منو">×</button>
+    </div>
+    <nav aria-label="منوی موبایل">
+      <a href="/flowers/">گل‌ها</a>
+      <a href="/preserved-flowers/">گل نامیرا</a>
+      <a href="/occasions/">مناسبت‌ها</a>
+      <a href="/gifts/">هدایا</a>
+      <a href="/collections/luxury/">کالکشن لوکس</a>
+      <a href="/international/">سفارش از خارج کشور</a>
+      <a href="/account/">حساب کاربری</a>
+    </nav>`;
+  document.body.append(menu);
+  menuButton.setAttribute("aria-controls", menu.id);
+  menuButton.onclick = () => {
+    menu.showModal();
+    menuButton.setAttribute("aria-expanded", "true");
+    menu.querySelector(".n-drawer-close").focus();
   };
+  menu.querySelector(".n-drawer-close").onclick = () => menu.close();
+  menu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.close();
+    }
+  });
+  menu.addEventListener("close", () => {
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.focus();
+  });
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) menu.close();
+  });
+  const mobileViewport = matchMedia("(max-width: 767px)");
+  mobileViewport.addEventListener("change", (event) => {
+    if (!event.matches && menu.open) menu.close();
+  });
   header.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     parent.openRoute(
