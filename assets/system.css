@@ -643,3 +643,35 @@ body[data-theme] .collection-feature .btn { justify-self: start; }
   .campaign-hero .campaign-photo { grid-row: 1; height: clamp(185px,52vw,285px); }
   body[data-theme] .collection-pair { grid-template-columns: 1fr; }
 }
+
+.pdp .crumb-arrow { display: inline-block; margin-inline: 5px; }
+.pdp .pdp-details-link { display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; color: var(--accent); text-underline-offset: 4px; }
+.pdp .choice button.color-swatch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pdp .choice button.color-swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pdp .color-swatch span { display: block; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #9b8882; }
+.pdp .color-swatch[data-color="red"] span { background: #771b32; }
+.pdp .color-swatch[data-color="white"] span { background: #fff9f0; }
+.pdp .choice button[data-size] { min-width: 76px; min-height: 44px; border-radius: 4px; }
+.pdp .pdp-information { scroll-margin-top: 24px; align-items: start; }
+.pdp .pdp-information > details > summary { padding-block: 10px; font-weight: 600; cursor: pointer; }
+.pdp #addons { margin-block: 42px 28px; padding: clamp(16px, 3vw, 34px); }
+.pdp #addons .addgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+.pdp #addons .addcard { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.pdp #addons .addcard .placeholder { width: 100%; height: auto; aspect-ratio: 4 / 3; background-size: cover; }
+.pdp #addons .addcard .details { display: grid; gap: 8px; padding: clamp(10px, 2vw, 20px); align-content: start; }
+.pdp #addons .addcard .line { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+.pdp #addons .addcard .stepper { max-width: 100%; }
+.pdp #gift-feedback { margin: 0; color: var(--accent); }
+@media (max-width: 767px) {
+  .pdp .pdp-information { grid-template-columns: 1fr; }
+  .pdp #addons .addactions { padding-bottom: 12px; }
+}
