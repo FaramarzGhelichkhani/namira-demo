@@ -57,6 +57,15 @@ window.Shop = (() => {
     }
     window.dispatchEvent(new Event("shopchange"));
   };
+  // Published sample prices from the UX acceptance scenarios, in USD.
+  const usdPrices = {
+    rose: { "red-small": 48, "red-large": 65 },
+    fresh: { standard: 22 },
+    cake: { standard: 10 },
+    choc: { standard: 6 },
+  };
+  const usdPrice = (id, variant = "standard") => usdPrices[id]?.[variant] ?? null;
+  const usd = (n) => new Intl.NumberFormat("fa-IR").format(n) + " دلار";
   return {
     state,
     catalog,
@@ -77,6 +86,18 @@ window.Shop = (() => {
     },
     count: () => state.cart.reduce((n, x) => n + x.qty, 0),
     subtotal: () => state.cart.reduce((n, x) => n + x.qty * x.price, 0),
+    usdPrice,
+    usd,
+    subtotalUsd() {
+      let subtotal = 0;
+      for (const item of state.cart) {
+        const price = usdPrice(item.id, item.variant);
+        if (price === null) return null;
+        subtotal += item.qty * price;
+      }
+      return subtotal;
+    },
+    shippingUsd: () => state.checkout.city ? 4 : null,
     shipping: () =>
       state.cart.length
         ? state.checkout.city === "تهران"

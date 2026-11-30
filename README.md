@@ -55,4 +55,5 @@ currency selection, order confirmation and tracking. Home, product, listing and
 cart were checked at 360, 390, 768, 1024 and 1440 pixels with no horizontal overflow
 or JavaScript errors. Reduced-motion preference was checked.
 These checks exercise the mock demo. Payment, delivery and backend services
-are simulated. Dollar conversion uses a labeled sample rate of 100,000 toman.
+are simulated. USD uses the fixed sample product prices from the UX design
+document. Demo destinations use its sample USD delivery fee of $4.

@@ -702,12 +702,35 @@ body.pdp[data-theme] .choice button.color-swatch { min-width: 36px; min-height: 
   border-radius: var(--radius);
   background: var(--bg);
 }
+.pdp .product-info-card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  list-style: none;
+}
+.pdp .product-info-card > summary::-webkit-details-marker { display: none; }
 .pdp .product-info-card h2 {
-  margin: 0 0 16px;
+  margin: 0;
   padding-inline-start: 12px;
   border-inline-start: 3px solid var(--accent);
   font-size: clamp(1.14rem, 1.6vw, 1.45rem);
 }
+.pdp .product-info-toggle {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: 6px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.pdp .product-info-card[open] .product-info-toggle { transform: rotate(225deg); }
+.pdp .product-info-content { margin-block-start: 16px; }
+.pdp .pricebar { row-gap: 4px; }
+.pdp .pdp-usd { color: var(--muted); font-size: .875rem; }
+.pdp .pricebar .pdp-usd { flex-basis: 100%; }
 .pdp #description { margin: 0 0 16px; color: var(--muted); }
 .pdp .product-info-card table {
   width: 100%;

@@ -30,14 +30,17 @@
     "</h2><span>" +
     money(p.price) +
     "</span></a>";
-  function summary() {
+  function summary(useUsd = false) {
+    const subtotal = useUsd ? S.subtotalUsd() : S.subtotal();
+    const shipping = useUsd ? S.shippingUsd() : S.shipping();
+    const format = useUsd ? S.usd : money;
     return (
       '<div class="n-panel n-summary"><h2>خلاصه سفارش</h2><p><span>کالاها</span><b>' +
-      money(S.subtotal()) +
+      (subtotal === null ? "اعلام نشده" : format(subtotal)) +
       "</b></p><p><span>ارسال آزمایشی</span><b>" +
-      money(S.shipping()) +
+      (shipping === null ? "پس از انتخاب مقصد" : format(shipping)) +
       "</b></p><p><span>مبلغ کل</span><b>" +
-      money(S.subtotal() + S.shipping()) +
+      (subtotal === null || shipping === null ? "اعلام نشده" : format(subtotal + shipping)) +
       "</b></p><small>هزینه ارسال با انتخاب مقصد به‌روز می‌شود.</small></div>"
     );
   }
@@ -50,6 +53,7 @@
       empty();
       return;
     }
+    const subtotalUsd = S.subtotalUsd();
     root.innerHTML =
       '<h1>سبد خرید</h1><div class="n-layout"><div>' +
       state.cart
@@ -106,6 +110,10 @@
         .join("") +
       "</div></div><aside>" +
       summary() +
+      (subtotalUsd === null
+        ? "<p>قیمت دلاری برای برخی اقلام اعلام نشده است.</p>"
+        : "<p>جمع دلاری کالاها، بدون ارسال: <strong>" + S.usd(subtotalUsd) +
+          "</strong>. ارز پرداخت را در مرحلهٔ مرور سفارش انتخاب کنید.</p>") +
       "<p>" +
       link("/checkout/", "ادامه ثبت سفارش ←") +
       "</p></aside></div>";
@@ -184,6 +192,14 @@
       return;
     }
     const c = state.checkout;
+    const subtotalUsd = S.subtotalUsd();
+    const shippingUsd = S.shippingUsd();
+    const usdAvailable = subtotalUsd !== null && shippingUsd !== null;
+    if (step === 3 && c.currency === "USD" && !usdAvailable) {
+      c.currency = "IRR";
+      S.save();
+    }
+    const usesUsd = () => step === 3 && c.currency === "USD";
     let body = "";
     if (step === 1) {
       const dates = Array.from({ length: 7 }, (_, i) => {
@@ -266,14 +282,17 @@
               S.product(x.id).name +
               " × " +
               x.qty.toLocaleString("fa-IR") +
-              " — " +
-              money(x.price * x.qty) +
+              ' — <span data-checkout-amount>' +
+              (usesUsd() ? S.usd(S.usdPrice(x.id, x.variant) * x.qty) : money(x.price * x.qty)) +
+              "</span>" +
               "</p>",
           )
           .join("") +
         '<label>ارز<select name="currency"><option value="IRR">تومان</option><option value="USD" ' +
-        (c.currency === "USD" ? "selected" : "") +
-        '>دلار آزمایشی</option></select></label><p id="currency-note"></p><p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p>';
+        (usdAvailable ? (usesUsd() ? "selected" : "") : "disabled") +
+        '>دلار آزمایشی</option></select></label>' +
+        (usdAvailable ? "" : "<p>مبلغ نهایی دلاری در حال حاضر قابل اعلام نیست. تومان را انتخاب کنید یا اطلاعات تحویل و اقلام سفارش را بررسی کنید.</p>") +
+        "<p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p>";
     }
     root.innerHTML =
       '<h1>تکمیل سفارش</h1><div class="n-step">' +
@@ -296,32 +315,22 @@
       '<button class="primary">' +
       (step === 3 ? "پرداخت آزمایشی" : "ادامه") +
       "</button></div></form><aside>" +
-      summary() +
+      summary(usesUsd()) +
       "</aside></div>";
     const form = root.querySelector("form");
-    form.addEventListener("input", () => {
+    const updateAmounts = () => {
       Object.assign(c, Object.fromEntries(new FormData(form)));
       S.save();
-      root.querySelector("aside").innerHTML = summary();
-      currency();
-    });
-    form.addEventListener("change", () => {
-      Object.assign(c, Object.fromEntries(new FormData(form)));
-      S.save();
-      root.querySelector("aside").innerHTML = summary();
-      currency();
-    });
-    function currency() {
-      const el = root.querySelector("#currency-note");
-      if (el)
-        el.textContent =
-          c.currency === "USD"
-            ? "معادل آزمایشی " +
-              ((S.subtotal() + S.shipping()) / 100000).toFixed(2) +
-              " دلار · نرخ نمایشی هر دلار ۱۰۰٬۰۰۰ تومان"
-            : money(S.subtotal() + S.shipping());
-    }
-    currency();
+      root.querySelector("aside").innerHTML = summary(usesUsd());
+      form.querySelectorAll("[data-checkout-amount]").forEach((amount, i) => {
+        const item = state.cart[i];
+        amount.textContent = usesUsd()
+          ? S.usd(S.usdPrice(item.id, item.variant) * item.qty)
+          : money(item.price * item.qty);
+      });
+    };
+    form.addEventListener("input", updateAmounts);
+    form.addEventListener("change", updateAmounts);
     root.querySelector("#previous")?.addEventListener("click", () => {
       step--;
       checkout();
@@ -351,6 +360,7 @@
         items: structuredClone(state.cart),
         details: { ...c },
         total: S.subtotal() + S.shipping(),
+        totalUsd: usesUsd() ? subtotalUsd + shippingUsd : null,
         created: new Date().toISOString(),
       };
       state.orders.push(order);
@@ -559,7 +569,7 @@
       ? '<h1>سفارش آزمایشی ثبت شد</h1><p>کد پیگیری <b dir="ltr">' +
         order.id +
         "</b></p><p>مبلغ " +
-        money(order.total) +
+        (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) +
         "</p><p>این سفارش فقط در مرورگر شما ذخیره شده است.</p>" +
         link("/track-order/", "پیگیری آزمایشی")
       : "<h1>سفارش پیدا نشد</h1>" + link("/track-order/", "پیگیری سفارش");
@@ -575,7 +585,7 @@
     ],
     "/international/": [
       "سفارش از خارج کشور",
-      "محصول را انتخاب کنید، آدرس گیرنده در ایران را وارد کنید و در مرحله سوم ارز تومان یا دلار را برگزینید. نرخ تبدیل و پرداخت این نسخه آزمایشی است.",
+      "محصول را انتخاب کنید، آدرس گیرنده در ایران را وارد کنید و در مرحله سوم ارز تومان یا دلار را برگزینید. مبالغ دلاری کالا و ارسال در این دمو از پیش تعیین شده‌اند و پرداخت آزمایشی است.",
     ],
     "/about/": [
       "درباره نامیرا",
