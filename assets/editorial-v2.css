@@ -170,3 +170,23 @@ body.editorial-v2 .editorial-occasions .heading { display:flex; justify-content:
  body.editorial-v2 .editorial-collections > .heading { gap:0 10px; }
  body.editorial-v2 .section-english { font-size:8px; letter-spacing:1px; }
 }
+
+/* Pantone 3255 C inspired aquatic palette and original lotus water campaign */
+body.editorial-v2[data-palette="water"] {
+  --bg:#e8faf7; --panel:#d0f2ed; --ink:#123b40; --accent:#b51f3b;
+  --line:#217d7b40; --muted:#397477; --foot:#123b40; --footink:#f2fffc; --on:#e8faf7;
+  background-color:var(--bg);
+}
+body.editorial-v2[data-palette="water"] .n-header { background:rgba(232,250,247,.96); }
+body.editorial-v2[data-palette="water"] .editorial-collections::before {
+  content:""; display:block; width:100%; height:clamp(170px,24vw,300px);
+  background: center 47% / cover no-repeat url("assets/campaigns/pantone-water.png");
+}
+body.editorial-v2[data-palette="water"] .editorial-campaigns { background:transparent; }
+body.editorial-v2[data-palette="water"] .editorial-campaign { box-shadow:0 12px 32px #125b5a18; }
+body.editorial-v2[data-palette="water"] .occasion-gallery a { box-shadow:0 12px 32px #125b5a18; }
+body.editorial-v2[data-palette="water"] .catalog-tile img { outline:1px solid #2cd5c455; outline-offset:4px; }
+body.editorial-v2[data-palette="water"] main .primary { background:#168e8c; color:#fff; border-color:#168e8c; }
+@media(max-width:767px) {
+  body.editorial-v2[data-palette="water"] .editorial-collections::before { height:170px; }
+}
