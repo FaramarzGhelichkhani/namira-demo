@@ -4,10 +4,7 @@
 
   const hero = document.querySelector('main .hero');
   hero.className = 'editorial-opening';
-  hero.innerHTML = `
-    <span class="editorial-kicker" lang="en" dir="ltr">NAMIRA · THE ART OF GIVING</span>
-    <h1>گل و هدیه، به روایت نامیرا</h1>
-    <p>برای لحظه‌هایی که ماندگار می‌شوند.</p>`;
+  hero.remove();
 
   const campaigns = {
     '/flowers/bouquets/': ['bouquets', 'دسته‌گل', 'A GARDEN, GATHERED', 'تکه‌ای از باغ، برای تو', 'دسته‌گلی از شیپوری سفید، رز هلویی و آنتوریوم زرشکی روی صندلی چوبی'],
@@ -24,6 +21,9 @@
   collectionSection.classList.add('editorial-collections');
   collectionSection.setAttribute('aria-labelledby', 'collections-title');
   collectionSection.querySelector('h2').id = 'collections-title';
+  collectionSection.querySelector('.heading h2').textContent = 'محصولات';
+  const productHeading = collectionSection.querySelector('.heading h2');
+  productHeading.insertAdjacentHTML('afterend', '<span class="section-english" lang="en" dir="ltr">THE COLLECTIONS</span>');
   types.className = 'editorial-campaigns';
 
   // Scenario controls rebuild the original categories. Enhance their links in place
@@ -50,10 +50,15 @@
   const featuredSection = document.querySelector('#featured').closest('section');
   const occasionSection = featuredSection.nextElementSibling;
   occasionSection.classList.add('editorial-occasions');
+  occasionSection.querySelector('.heading h2').textContent = 'مناسبت‌ها';
+  occasionSection.querySelector('.heading a').remove();
+  occasionSection.querySelector('.heading h2').insertAdjacentHTML('afterend', '<span class="section-english" lang="en" dir="ltr">MOMENTS TO CELEBRATE</span>');
   occasionSection.querySelector('.twocol').className = 'occasion-gallery';
   occasionSection.querySelector('.occasion-gallery').innerHTML = `
     <a href="/occasions/birthday/" aria-label="هدیه تولد"><img src="assets/campaigns/cakes.webp" alt="کیک شکلاتی و گل برای جشن تولد" loading="lazy" width="1536" height="1024"><strong>تولد</strong></a>
-    <a href="/occasions/love/" aria-label="هدیه عاشقانه و سالگرد"><img src="assets/campaigns/bouquets.webp" alt="دسته گل هنری برای مناسبت عاشقانه و سالگرد" loading="lazy" width="1536" height="1024"><strong>عاشقانه و سالگرد</strong></a>`;
+    <a href="/occasions/love/" aria-label="هدیه عاشقانه و سالگرد"><img src="assets/campaigns/bouquets.webp" alt="دسته گل هنری برای مناسبت عاشقانه و سالگرد" loading="lazy" width="1536" height="1024"><strong>عاشقانه و سالگرد</strong></a>
+    <a href="/occasions/funeral/" aria-label="گل و هدیه برای مراسم ختم"><img src="assets/campaigns/preserved.webp" alt="گل‌آرایی زرشکی و آرام برای مراسم ختم" loading="lazy" width="1536" height="1024"><strong>مراسم ختم</strong></a>
+    <a href="/occasions/mothers-day/" aria-label="هدیه روز مادر"><img src="assets/campaigns/luxury.webp" alt="گل‌آرایی هدیه برای روز مادر" loading="lazy" width="1536" height="1024"><strong>روز مادر</strong></a>`;
   for (let section = occasionSection.nextElementSibling; section; section = section.nextElementSibling) {
     section.classList.add('editorial-trimmed');
     section.setAttribute('aria-hidden', 'true');
@@ -68,6 +73,8 @@
   }
   simplifyProductLinks();
   new MutationObserver(simplifyProductLinks).observe(featuredProducts, { childList: true, subtree: true });
+  const occasions = document.querySelector('.editorial-occasions');
+  featuredSection.before(occasions);
   document.querySelector('#featured-title').textContent = 'منتخب‌های نامیرا';
   document.querySelectorAll('main img').forEach(image => {
     if (!image.hasAttribute('fetchpriority')) image.loading = 'lazy';
