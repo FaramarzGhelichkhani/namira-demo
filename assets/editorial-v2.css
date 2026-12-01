@@ -136,3 +136,8 @@ body.editorial-v2 .muted, body.editorial-v2 main small { color: var(--muted); }
  body.editorial-v2 .editorial-collections .heading h2 { font-size: 12px; }
  body.editorial-v2 .catalog-copy h3 { font-size: 14px; }
 }
+/* Selectable colour studies for the alternate homepage. */
+body.editorial-v2[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#382b26; --accent:#7b313f; --line:#382b2630; --muted:#6d5f55; --foot:#382b26; --footink:#f4efe6; --on:#f4efe6; }
+body.editorial-v2[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
+body.editorial-v2[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
+body.editorial-v2[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
