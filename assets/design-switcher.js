@@ -14,10 +14,10 @@
   palettes.innerHTML = '<span>پالت رنگ</span>' + [
     ['cacao','کاکائویی','#30261f'],['ivory','عاجی و زرشکی','#f4efe6'],
     ['olive','زیتونی','#e9e9dc'],['plum','آلویی','#301f2c'],
-    ['slate','دودی و طلایی','#202b31'],['water','فیروزه‌ای پانتون','#2CD5C4']
-  ].map(([id,name,color]) => `<button type="button" data-palette="${id}" aria-pressed="${id==='cacao'}" style="border-bottom:5px solid ${color}">${name}</button>`).join('');
+    ['slate','دودی و طلایی','#202b31'],['bloom','الهام از Bloom & Wild','#212C12']
+  ].map(([id,name,color]) => `<button type="button" data-palette="${id}" aria-pressed="${id==='bloom'}" style="border-bottom:5px solid ${color}">${name}</button>`).join('');
   controls.after(palettes);
-  let palette = 'cacao';
+  let palette = 'bloom';
   palettes.addEventListener('click', event => {
     const button = event.target.closest('[data-palette]');
     if (!button) return;
