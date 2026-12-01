@@ -141,3 +141,20 @@ body.editorial-v2[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#
 body.editorial-v2[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
 body.editorial-v2[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
 body.editorial-v2[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
+/* Homepage's final chapter is the occasion gallery. */
+body.editorial-v2 .catalog-order { display: none; }
+body.editorial-v2 main .editorial-occasions { margin-top: 54px; }
+body.editorial-v2 .editorial-occasions .heading h2 { display: none; }
+body.editorial-v2 .editorial-occasions .heading { justify-content: flex-end; }
+body.editorial-v2 .occasion-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+body.editorial-v2 .occasion-gallery a { position: relative; display: block; overflow: hidden; aspect-ratio: 1.15; background: #2d211b; color: #fff7ec; text-decoration: none; }
+body.editorial-v2 .occasion-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.editorial-v2 .occasion-gallery a::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent,#170e0ac9); }
+body.editorial-v2 .occasion-gallery strong { position: absolute; z-index: 1; bottom: 24px; right: 24px; font-size: clamp(24px,3vw,38px); font-weight: 400; }
+body.editorial-v2 .occasion-gallery a:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+body.editorial-v2 main .editorial-trimmed { display: none !important; }
+@media (max-width:767px) {
+ body.editorial-v2 .occasion-gallery { gap: 16px; }
+ body.editorial-v2 .occasion-gallery a { aspect-ratio: .82; }
+ body.editorial-v2 .occasion-gallery strong { right: 12px; bottom: 12px; font-size: 21px; }
+}

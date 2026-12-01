@@ -47,6 +47,27 @@
   decorateCampaigns();
   new MutationObserver(decorateCampaigns).observe(types, { childList: true });
 
+  const featuredSection = document.querySelector('#featured').closest('section');
+  const occasionSection = featuredSection.nextElementSibling;
+  occasionSection.classList.add('editorial-occasions');
+  occasionSection.querySelector('.twocol').className = 'occasion-gallery';
+  occasionSection.querySelector('.occasion-gallery').innerHTML = `
+    <a href="/occasions/birthday/" aria-label="هدیه تولد"><img src="assets/campaigns/cakes.webp" alt="کیک شکلاتی و گل برای جشن تولد" loading="lazy" width="1536" height="1024"><strong>تولد</strong></a>
+    <a href="/occasions/love/" aria-label="هدیه عاشقانه و سالگرد"><img src="assets/campaigns/bouquets.webp" alt="دسته گل هنری برای مناسبت عاشقانه و سالگرد" loading="lazy" width="1536" height="1024"><strong>عاشقانه و سالگرد</strong></a>`;
+  for (let section = occasionSection.nextElementSibling; section; section = section.nextElementSibling) {
+    section.classList.add('editorial-trimmed');
+    section.setAttribute('aria-hidden', 'true');
+    section.inert = true;
+  }
+  const featuredProducts = document.querySelector('#featured');
+  function simplifyProductLinks() {
+    featuredProducts.querySelectorAll('.catalog-tile a').forEach(link => {
+      const title = link.querySelector('h3')?.textContent;
+      if (title) link.setAttribute('aria-label', `مشاهده ${title}`);
+    });
+  }
+  simplifyProductLinks();
+  new MutationObserver(simplifyProductLinks).observe(featuredProducts, { childList: true, subtree: true });
   document.querySelector('#featured-title').textContent = 'منتخب‌های نامیرا';
   document.querySelectorAll('main img').forEach(image => {
     if (!image.hasAttribute('fetchpriority')) image.loading = 'lazy';
