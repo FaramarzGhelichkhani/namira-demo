@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="robots" content="noindex,nofollow" /><title>
+    NAMIRA — Editorial V2</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #e8e8eb;
+      color: #212126;
+      font:
+        14px/1.65 "Noto Sans Arabic UI",
+        Tahoma,
+        sans-serif;
+    }
+    header {
+      padding: 14px 20px;
+      background: #fff;
+      border-bottom: 1px solid #d5d5da;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p {
+      margin: 4px 0 10px;
+      color: #53535c;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      background: white;
+      color: #23232b;
+      border: 1px solid #bcbcc4;
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+    button[aria-pressed="true"] {
+      border: 2px solid #212126;
+      background: #f0f0f3;
+      font-weight: bold;
+    }
+    button:focus-visible {
+      outline: 2px solid #313d91;
+      outline-offset: 2px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .themes button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatches {
+      display: flex;
+      direction: ltr;
+      gap: 2px;
+    }
+    .swatches i {
+      width: 13px;
+      height: 20px;
+      border: 1px solid #0002;
+      border-radius: 2px;
+    }
+    #stage {
+      padding: 16px;
+      overflow: auto;
+      direction: ltr;
+    }
+    #holder {
+      position: relative;
+      margin: 0 auto;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      transform-origin: top left;
+      background: white;
+      box-shadow: 0 3px 24px #0002;
+    }
+    #status {
+      font-size: 12px;
+      color: #484850;
+    }
+    strong {
+      font-size: 12px;
+    }
+    @media (max-width: 600px) {
+      header {
+        position: static;
+        padding: 10px;
+      }
+      #stage {
+        padding: 8px;
+      }
+      .themes button {
+        font-size: 12px;
+      }
+    }
+    :root {
+      --ink: #30231f;
+      --muted: #6b625a;
+      --paper: #faf8f4;
+      --line: #ded5ca;
+      --accent: #6b0d1e;
+    }
+    body {
+      background: #eae5dd;
+      color: var(--ink);
+      font:
+        14px/1.8 Tahoma,
+        "Noto Sans Arabic",
+        Arial,
+        sans-serif;
+    }
+    #clientHeader {
+      position: relative;
+      background: var(--paper);
+      padding: 22px max(20px, calc((100vw - 1300px) / 2));
+      border-bottom: 1px solid var(--line);
+      z-index: 5;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .wordmark {
+      font:
+        30px Georgia,
+        serif;
+      letter-spacing: 7px;
+      direction: ltr;
+      text-align: right;
+    }
+    .brand small {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding: 13px 0 10px;
+      margin-bottom: 12px;
+    }
+    .tabs button {
+      border: 0;
+      background: transparent;
+      border-radius: 0;
+      color: var(--muted);
+    }
+    .tabs button[aria-pressed="true"] {
+      border: 0;
+      border-bottom: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: var(--ink);
+    }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fffdf9;
+    }
+    button[aria-pressed="true"] {
+      border: 1px solid var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: #f2e9e4;
+      color: var(--accent);
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #6b0d1e;
+      outline-offset: 3px;
+    }
+    .primary-ui {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .intro span,
+    .sectionhead > span {
+      font:
+        11px Georgia,
+        serif;
+      letter-spacing: 2px;
+      color: var(--accent);
+      direction: ltr;
+      display: block;
+    }
+    .intro p {
+      font-size: 12px;
+      margin: 2px 0;
+      color: var(--muted);
+    }
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .themes button {
+      justify-content: space-between;
+      text-align: right;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .themes b {
+      display: block;
+      font:
+        600 14px Georgia,
+        serif;
+      direction: ltr;
+      text-align: right;
+    }
+    .themes small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .actions {
+      gap: 6px;
+    }
+    .actions button {
+      min-height: 44px;
+      font-size: 12px;
+    }
+    .actions strong {
+      padding-inline: 6px;
+      color: var(--muted);
+    }
+    #vdinfo,
+    #status {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #status {
+      margin-top: 7px;
+    }
+    #stage {
+      padding: 16px;
+      min-height: 70vh;
+    }
+    iframe {
+      box-shadow: 0 6px 25px #30231f20;
+    }
+    .panel {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .sectionhead h2 {
+      font:
+        32px/1.5 Georgia,
+        Tahoma,
+        serif;
+      margin: 8px 0;
+    }
+    .sectionhead p,
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .comparetools,
+    .formgrid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .comparetools label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comparetools select,
+    form select,
+    input,
+    textarea {
+      border: 1px solid var(--line);
+      background: #fffdf9;
+      border-radius: 3px;
+      padding: 10px;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .comparison article {
+      border: 1px solid var(--line);
+      background: #fffdf9;
+      padding: 12px;
+      min-width: 0;
+    }
+    .comparison h3 {
+      margin: 0;
+      font:
+        18px Georgia,
+        serif;
+      direction: ltr;
+      text-align: right;
+    }
+    .comparison p {
+      font-size: 12px;
+      min-height: 42px;
+    }
+    .shot {
+      display: block;
+      width: 100%;
+      padding: 0;
+      min-height: 0;
+      border: 0;
+      background: #eae5dd;
+      overflow: hidden;
+    }
+    .shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      max-height: 520px;
+    }
+    .comparison .live {
+      margin-top: 10px;
+      width: 100%;
+    }
+    .identityimage {
+      display: block;
+      width: 100%;
+      max-width: 1180px;
+      margin: 12px auto;
+    }
+    .identitynotes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .identitynotes article {
+      border-top: 1px solid var(--line);
+    }
+    #reviewForm {
+      max-width: 850px;
+    }
+    #reviewForm label {
+      display: grid;
+      gap: 5px;
+      margin: 8px 0 14px;
+      font-weight: bold;
+    }
+    #reviewForm label input,
+    #reviewForm label select,
+    #reviewForm label textarea {
+      font-weight: normal;
+      width: 100%;
+    }
+    .formgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .formgrid label {
+      min-width: 0;
+    }
+    #reviewStatus {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    #zoomDialog {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 10px;
+      max-width: 96vw;
+      max-height: 96vh;
+      overflow: auto;
+    }
+    #zoomDialog::backdrop {
+      background: #151713aa;
+    }
+    #zoomImage {
+      max-width: 90vw;
+      max-height: 82vh;
+      object-fit: contain;
+      display: block;
+      margin: auto;
+    }
+    .zoomhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 8px;
+    }
+    .immersive #clientHeader {
+      display: none;
+    }
+    .immersive #stage {
+      padding: 0;
+      min-height: 100vh;
+      background: #151713;
+    }
+    .immersive iframe {
+      box-shadow: none;
+    }
+    .immersive #exitImmersive {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      background: #faf8f4f2;
+      color: #30231f;
+      box-shadow: 0 2px 12px #0002;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 800px) {
+      #clientHeader {
+        padding: 12px;
+      }
+      .wordmark {
+        font-size: 24px;
+      }
+      .themes {
+        grid-template-columns: 1fr;
+      }
+      .themes button {
+        padding: 7px 10px;
+      }
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+      .comparison article {
+        max-width: 650px;
+        width: 100%;
+        margin: auto;
+      }
+      .panel {
+        margin: 12px;
+        padding: 16px;
+      }
+      .formgrid,
+      .identitynotes {
+        grid-template-columns: 1fr;
+      }
+      .sectionhead h2 {
+        font-size: 25px;
+      }
+      #stage {
+        padding: 6px;
+      }
+      .top-actions button,
+      .tabs button {
+        font-size: 12px;
+      }
+      .comparison p {
+        min-height: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <header id="clientHeader">
+    <div class="top">
+      <div class="brand">
+        <div class="wordmark">NAMIRA</div>
+        <small>نامیرا / ارائه طراحی فروشگاه</small>
+      </div>
+      <div class="top-actions">
+        <button id="immersive" class="primary-ui">نمایش بدون کنترل‌ها ↗</button
+        ><button id="browserfull">تمام‌صفحه مرورگر</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="بخش‌های ارائه">
+      <button data-tab="preview" aria-pressed="true">۰۱ · تجربه سایت</button
+      ><button data-tab="compare">۰۲ · مقایسه</button
+      ><button data-tab="identity">۰۳ · هویت بصری</button
+      ><button data-tab="feedback">۰۴ · بازخورد</button>
+    </nav>
+    <div id="previewControls">
+      <div class="intro">
+        <span>VISUAL DIRECTION / 05.5</span>
+        <p>
+          سه مسیر بصری، یک تجربه خرید. تصاویر، قیمت‌ها و موجودی در این ارائه
+          آزمایشی‌اند.
+        </p>
+      </div>
+      <div class="row themes">
+        <button data-theme="editorial" aria-pressed="true">
+          <span
+            ><b>۰۱ · Editorial Luxury</b><small>گرم، هنری و باوقار</small></span
+          ><span class="swatches"
+            ><i style="background: #faf8f4"></i
+            ><i style="background: #6b0d1e"></i
+            ><i style="background: #30231f"></i
+          ></span></button
+        ><button data-theme="minimal" aria-pressed="false">
+          <span
+            ><b>۰۲ · Contemporary Minimalism</b
+            ><small>روشن، دقیق و معماری‌محور</small></span
+          ><span class="swatches"
+            ><i style="background: #f8f7f4"></i
+            ><i style="background: #505938"></i
+            ><i style="background: #eae6df"></i
+          ></span></button
+        ><button data-theme="atelier" aria-pressed="false">
+          <span
+            ><b>۰۳ · Chromatic Atelier</b
+            ><small>تیره، سینمایی و جسور</small></span
+          ><span class="swatches"
+            ><i style="background: #151713"></i
+            ><i style="background: #222b23"></i
+            ><i style="background: #e0b38d"></i
+          ></span>
+        </button>
+      </div>
+      <div class="row actions">
+        <strong>صفحه</strong
+        ><button data-page="home" aria-pressed="true">صفحه اصلی</button
+        ><button data-page="pdp" aria-pressed="false">صفحه محصول</button
+        ><strong>نمایش</strong
+        ><button data-dev="desktop" aria-pressed="true">دسکتاپ ۱۴۴۰</button
+        ><button data-dev="mobile" aria-pressed="false">موبایل ۳۹۰</button
+        ><button id="reset">بازنشانی خرید</button
+        ><button id="full">اندازه واقعی / متناسب</button
+        ><button id="tech" aria-pressed="false">کنترل‌های آزمایشی</button>
+      </div>
+      <div class="row actions" id="vdbar">
+        <strong>تجربه گل نامیرا</strong
+        ><button data-vd="static" aria-pressed="true">A · تصویر ثابت</button
+        ><button data-vd="product" aria-pressed="false">
+          B · محصول سه‌بعدی</button
+        ><button data-vd="art" aria-pressed="false">C · صحنه هنری</button
+        ><button id="jumpvd">رفتن به بخش گل نامیرا ↓</button
+        ><span id="vdinfo" role="status">تصویر ثابت · مبنای مقایسه</span>
+      </div>
+      <div id="status" role="status">
+        این نمونه سفارش یا پرداخت واقعی انجام نمی‌دهد.
+      </div>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="holder">
+      <iframe title="پیش‌نمایش فروشگاه نامیرا" id="preview"></iframe>
+    </div>
+  </main>
+  <button id="exitImmersive" hidden>↩ بازگشت به ارائه</button>
+  <main id="comparePanel" class="panel" hidden>
+    <div class="sectionhead">
+      <span>02 / SIDE BY SIDE</span>
+      <h2>مقایسه در یک نگاه</h2>
+      <p>
+        تصاویر واقعی گرفته‌شده از همین دمو؛ برای تجربه زنده هر گزینه، «مشاهده
+        تعاملی» را انتخاب کنید.
+      </p>
+    </div>
+    <div class="comparetools">
+      <label
+        >مقایسه
+        <select id="compareKind">
+          <option value="themes">سه تم</option>
+          <option value="experiences">سه تجربه A / B / C</option>
+        </select></label
+      ><label
+        >دستگاه
+        <select id="compareDev">
+          <option value="desktop">دسکتاپ</option>
+          <option value="mobile">موبایل</option>
+        </select></label
+      ><label id="cmpPageWrap"
+        >صفحه
+        <select id="comparePage">
+          <option value="home">صفحه اصلی</option>
+          <option value="pdp">صفحه محصول</option>
+        </select></label
+      ><label id="cmpThemeWrap" hidden
+        >تم
+        <select id="compareTheme">
+          <option value="editorial">Editorial Luxury</option>
+          <option value="minimal">Contemporary Minimalism</option>
+          <option value="atelier">Chromatic Atelier</option>
+        </select></label
+      >
+    </div>
+    <div id="comparison" class="comparison"></div>
+    <p class="muted">
+      تصاویر مدل‌های سه‌بعدی مفهومی هستند و کیفیت نهایی تجاری را نمایش نمی‌دهند.
+    </p>
+  </main>
+  <main id="identityPanel" class="panel" hidden>
+    <div class="sectionhead">
+      <span>03 / ART DIRECTION</span>
+      <h2>هویت بصری نامیرا</h2>
+      <p>
+        اتود مشترک لوگوتایپ؛ سه پالت رنگی و جهت‌گیری عکاسی. انتخاب نهایی فونت و
+        لوگو در مراحل بعد انجام می‌شود.
+      </p>
+    </div>
+    <img
+      id="identityImage"
+      class="identityimage"
+      alt="برد هویت بصری سه تم نامیرا"
+    />
+    <div class="identitynotes">
+      <article>
+        <h3>لوگوتایپ</h3>
+        <p>
+          لوگوی دوزبانه مشترک؛ بدون نمادهای کلیشه‌ای. طراحی اختصاصی هنوز نهایی
+          نیست.
+        </p>
+      </article>
+      <article>
+        <h3>تایپوگرافی</h3>
+        <p>
+          Vazirmatn برای متن رابط، Noto Naskh Arabic / Amiri برای تیترهای هنری،
+          Bodoni Moda برای لاتین؛ گزینه‌های پیشنهادی، نه انتخاب نهایی.
+        </p>
+      </article>
+      <article>
+        <h3>عکاسی و حرکت</h3>
+        <p>
+          کاتالوگ دقیق، عکاسی مفهومی برای کالکشن‌ها و نور سینمایی برای تم تیره.
+          حرکت اختیاری و بدون قفل اسکرول.
+        </p>
+      </article>
+    </div>
+  </main>
+  <main id="feedbackPanel" class="panel" hidden>
+    <div class="sectionhead">
+      <span>04 / CLIENT REVIEW</span>
+      <h2>نظر شما درباره نامیرا</h2>
+      <p>
+        انتخاب‌ها به معنی تأیید نهایی نیستند؛ می‌توانید نسخه بازخورد را برای
+        طراح ارسال کنید.
+      </p>
+    </div>
+    <form id="reviewForm">
+      <div class="formgrid">
+        <label
+          >نام / عنوان (اختیاری)<input
+            name="reviewer"
+            maxlength="100"
+            placeholder="نام یا عنوان" /></label
+        ><label
+          >تم منتخب<select name="theme" required>
+            <option value="">انتخاب کنید</option>
+            <option value="editorial">Editorial Luxury</option>
+            <option value="minimal">Contemporary Minimalism</option>
+            <option value="atelier">Chromatic Atelier</option>
+            <option value="undecided">هنوز تصمیم نگرفته‌ام</option>
+          </select></label
+        ><label
+          >تجربه منتخب<select name="experience" required>
+            <option value="">انتخاب کنید</option>
+            <option value="static">A — تصویر ثابت</option>
+            <option value="product">B — محصول تعاملی</option>
+            <option value="art">C — صحنه هنری</option>
+            <option value="both">B و C برای بررسی بیشتر</option>
+            <option value="undecided">هنوز تصمیم نگرفته‌ام</option>
+          </select></label
+        ><label
+          >نظر کلی<select name="decision">
+            <option>نیاز به بررسی بیشتر</option>
+            <option>موافق با جهت‌گیری منتخب</option>
+            <option>نیاز به اصلاح</option>
+          </select></label
+        >
+      </div>
+      <label
+        >نظر درباره صفحه اصلی<textarea
+          name="home"
+          rows="3"
+          maxlength="3000"
+          placeholder="چیدمان، حس برند، عکاسی..."
+        ></textarea></label
+      ><label
+        >نظر درباره صفحه محصول و موبایل<textarea
+          name="pdp"
+          rows="3"
+          maxlength="3000"
+          placeholder="خوانایی، مسیر خرید، انتخاب محصول..."
+        ></textarea></label
+      ><label
+        >اصلاحات هویت بصری و تجربه سه‌بعدی<textarea
+          name="notes"
+          rows="4"
+          maxlength="4000"
+          placeholder="رنگ، تایپوگرافی، حرکت یا سایر پیشنهادها..."
+        ></textarea>
+      </label>
+      <div class="row">
+        <button type="submit" class="primary-ui">
+          ذخیره بازخورد روی این دستگاه</button
+        ><button type="button" id="exportReview">دریافت فایل بازخورد</button
+        ><button type="button" id="copyReview">کپی متن بازخورد</button
+        ><button type="button" id="clearReview">پاک کردن فرم</button>
+      </div>
+      <p id="reviewStatus" role="status">
+        اطلاعات به سرور ارسال نمی‌شود؛ فایل یا متن بازخورد را برای طراح بفرستید.
+      </p>
+    </form>
+  </main>
+  <dialog id="zoomDialog">
+    <div class="zoomhead">
+      <strong id="zoomTitle"></strong><button id="closeZoom">بستن ×</button>
+    </div>
+    <img id="zoomImage" alt="نمای بزرگ تصویر مقایسه" />
+  </dialog>
+  <script src="assets/pages.js"></script>
+  <script src="assets/store.js"></script>
+  <script src="assets/presentation-1.js"></script>
+  <script src="assets/presentation-2.js"></script>
+  <script src="assets/editorial-v2.js"></script>
+  <script src="assets/router.js"></script>
+</html>
