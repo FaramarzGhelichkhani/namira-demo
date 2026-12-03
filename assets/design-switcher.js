@@ -23,7 +23,7 @@
     if (!button) return;
     palette = button.dataset.palette;
     palettes.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    if (window.frame?.contentDocument?.body) window.frame.contentDocument.body.dataset.palette = palette;
+    if (previewFrame?.contentDocument?.body) previewFrame.contentDocument.body.dataset.palette = palette;
   });
   const previewFrame = document.getElementById('preview');
   previewFrame.addEventListener('load', () => {

@@ -1,5 +1,5 @@
 /* Only the alternate homepage changes; the original and shop routes remain intact. */
-body.editorial-v2 {
+body:is(.editorial-v2, .pdp) {
   --bg: #30261f;
   --panel: #3a2f27;
   --on: #30261f;
@@ -135,10 +135,10 @@ body.editorial-v2 .muted, body.editorial-v2 main small { color: var(--muted); }
  body.editorial-v2 .catalog-copy h3 { font-size: 14px; }
 }
 /* Selectable colour studies for the alternate homepage. */
-body.editorial-v2[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#382b26; --accent:#7b313f; --line:#382b2630; --muted:#6d5f55; --foot:#382b26; --footink:#f4efe6; --on:#f4efe6; }
-body.editorial-v2[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
-body.editorial-v2[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
-body.editorial-v2[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
+body:is(.editorial-v2, .pdp)[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#382b26; --accent:#7b313f; --line:#382b2630; --muted:#6d5f55; --foot:#382b26; --footink:#f4efe6; --on:#f4efe6; }
+body:is(.editorial-v2, .pdp)[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
+body:is(.editorial-v2, .pdp)[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
+body:is(.editorial-v2, .pdp)[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
 /* Homepage's final chapter is the occasion gallery. */
 body.editorial-v2 .catalog-order { display: none; }
 body.editorial-v2 main .editorial-occasions { margin-top: 54px; }
@@ -169,7 +169,7 @@ body.editorial-v2 .editorial-occasions .heading { display:flex; justify-content:
 }
 
 /* British florist inspired palette: linen, charcoal, forest and oxblood. */
-body.editorial-v2[data-palette="bloom"] {
+body:is(.editorial-v2, .pdp)[data-palette="bloom"] {
   --bg:#F9ECD7;
   --panel:#fffaf2;
   --ink:#262626;
@@ -178,10 +178,10 @@ body.editorial-v2[data-palette="bloom"] {
   --muted:#665F55;
   --foot:#212C12;
   --footink:#fffaf2;
-  --on:#212C12;
+  --on:#fffaf2;
   --soft:#700E32;
 }
-body.editorial-v2[data-palette="bloom"] .n-header { background:#fffaf2; }
+
 body.editorial-v2[data-palette="bloom"] .n-demo { background:#212C12; color:#fffaf2; }
 body.editorial-v2[data-palette="bloom"] .editorial-collections > .heading,
 body.editorial-v2[data-palette="bloom"] .editorial-occasions > .heading { border-color:#212C1233; }
@@ -191,3 +191,20 @@ body.editorial-v2[data-palette="bloom"] .catalog-tile img { outline:1px solid #2
 body.editorial-v2[data-palette="bloom"] main .primary { background:#212C12; color:#fffaf2; border-color:#212C12; }
 body.editorial-v2[data-palette="bloom"] .editorial-campaigns { background:#212C12; }
 body.editorial-v2[data-palette="bloom"] .info article { border-color:#212C1233; }
+
+body:is(.pdp, .editorial-v2)[data-palette] :is(.n-header, .n-footer) {
+  background: var(--foot);
+  color: var(--footink);
+  --bg: var(--foot);
+  --ink: var(--footink);
+  --accent: var(--footink);
+  --soft: var(--footink);
+  --muted: color-mix(in srgb, var(--footink) 75%, var(--foot));
+  --line: color-mix(in srgb, var(--footink) 35%, var(--foot));
+}
+body.pdp .canvas { background: var(--bg); color: var(--ink); }
+.pdp .pdp-title-row, .pdp .pricebar { display:flex; align-items:baseline; gap:12px; }
+.pdp .pdp-title-row { flex-wrap:wrap; }
+.pdp .pricebar { flex-wrap:nowrap; justify-content:flex-start; }
+.pdp .pricebar .pdp-usd { flex:0 0 auto; margin:0; }
+.pdp #availability { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:99px; background:var(--panel); color:var(--ink); font-size:.8rem; }

@@ -78,7 +78,7 @@ window.Shop = (() => {
   };
   // Published sample prices from the UX acceptance scenarios, in USD.
   const usdPrices = {
-    rose: { "red-small": 48, "red-large": 65 },
+    rose: { "red-small": 48, "red-large": 65, "white-small": 48, "white-large": 65 },
     fresh: { standard: 22 },
     cake: { standard: 10 },
     choc: { standard: 6 },
