@@ -1,6 +1,6 @@
 (() => {
   const shop = parent.Shop;
-  const logoMark = `<svg class="n-logo-mark" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M32 40C24 28 25 15 32 7C39 15 40 28 32 40Z"/><path d="M30 43C17 38 11 27 16 17C26 22 31 30 32 41"/><path d="M34 43C47 38 53 27 48 17C38 22 33 30 32 41"/><path d="M18 29C15 41 22 48 32 52C42 48 49 41 46 29"/><path d="M32 51V68M32 61C25 55 18 55 13 54C17 62 25 64 32 61ZM32 57C39 52 46 51 51 50C47 58 39 61 32 59"/></svg>`;
+  const logoMark = '<span class="n-logo-mark" aria-hidden="true"></span>';
   const header = document.createElement("header");
   header.className = "n-header";
   header.innerHTML =
