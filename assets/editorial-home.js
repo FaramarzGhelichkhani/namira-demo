@@ -23,6 +23,7 @@
   collectionSection.querySelector('h2').id = 'collections-title';
   collectionSection.querySelector('.heading h2').textContent = 'محصولات';
   const productHeading = collectionSection.querySelector('.heading h2');
+  collectionSection.querySelector('.heading > a[href="/products/"]').remove();
   productHeading.insertAdjacentHTML('afterend', '<span class="section-english" lang="en" dir="ltr">THE COLLECTIONS</span>');
   types.className = 'editorial-campaigns';
 

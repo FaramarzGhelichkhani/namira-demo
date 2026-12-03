@@ -39,30 +39,6 @@
     hero.querySelector(".placeholder").replaceWith(image);
     hero.classList.add("campaign-hero");
   }
-  // Keep the Persian section title on the right and its English editorial label on the left.
-  document.querySelectorAll("main .heading").forEach((heading) => {
-    const title = heading.querySelector("h2");
-    if (!title) return;
-    const value = title.textContent.trim();
-    const isProducts = /محصولات/.test(value);
-    const isOccasions = /مناسبت/.test(value);
-    if (!isProducts && !isOccasions) return;
-    if (isProducts) {
-      heading.querySelector('a[href="/products/"]')?.remove();
-    }
-    if (heading.querySelector(".n-heading-en")) return;
-    const english = document.createElement("span");
-    english.className = "n-heading-en";
-    english.lang = "en";
-    english.dir = "ltr";
-    english.textContent = isProducts ? "THE COLLECTIONS" : "OCCASIONS";
-    title.after(english);
-    heading.classList.add("n-editorial-heading");
-  });
-  const editorialHeadingStyle = document.createElement("style");
-  editorialHeadingStyle.textContent = ".n-editorial-heading{justify-content:flex-start!important;gap:14px!important}.n-editorial-heading .n-heading-en{display:inline-block!important;margin-inline-start:auto!important;font:10px/1.5 Georgia,serif!important;letter-spacing:2px!important;color:var(--muted)!important;white-space:nowrap!important}";
-  document.head.append(editorialHeadingStyle);
-
   const footer = document.createElement("footer");
   footer.className = "n-footer";
   footer.innerHTML = `
