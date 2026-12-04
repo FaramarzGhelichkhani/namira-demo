@@ -498,3 +498,16 @@ body.editorial-v2 .editorial-collections {scroll-margin-top:calc(var(--intro-hea
 .profile-editor summary { color: var(--accent); cursor: pointer; width: fit-content; }
 .profile-editor form { margin-block-start: 1rem; max-width: 32rem; }
 .profile-status:empty { display: none; }
+
+.account-heading {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4rem 1rem}
+.account-heading > p {grid-column:1/-1;margin:0}
+.account-heading h1 {margin:0}
+.account-heading #logout {justify-self:end}
+.account-grid {align-items:start}
+.account-order {display:block;margin-block:1rem;padding:clamp(.85rem,2vw,1.4rem);border:1px solid var(--line);border-radius:.7rem}
+.account-order header,.account-order dl {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.65rem 1rem}
+.account-order h3 {margin:0;font-size:1rem;overflow-wrap:anywhere}
+.account-order .order-state {background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--ink);font-size:.85rem}
+.account-order dt {font-size:.8rem;color:var(--muted)}
+.account-order dd {margin:0}
+.account-order > a {display:inline-flex;align-items:center;min-height:44px}

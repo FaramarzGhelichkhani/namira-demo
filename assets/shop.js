@@ -670,7 +670,14 @@
       fields.map(({ key, label, type, autocomplete }) => '<label>' + label + '<input name="' + key + '" type="' + type + '" autocomplete="' + autocomplete + '" dir="' + (key === 'email' ? 'ltr' : 'auto') + '" value="' + escape(profile[key] || '') + '"></label>').join('') +
       '<button class="primary">ذخیره اطلاعات</button></form></details><p class="profile-status" role="status">' + (saved ? 'اطلاعات حساب ذخیره شد.' : '') + '</p></section>' +
       '<div class="account-grid"><section class="account-card"><h2>سفارش‌های من</h2>' +
-      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString('fa-IR')) + '</p><a href="/order-result/?id=' + encodeURIComponent(order.id) + '">جزئیات سفارش</a></div><div><span>' + escape(paymentLabel(order)) + '</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join('') : '<p>هنوز سفارشی در این حساب ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
+      (orders.length ? orders.map(order => `<article class="account-order">
+        <header><h3>سفارش <bdi>${escape(order.id)}</bdi></h3>
+          <span class="order-state" aria-label="وضعیت سفارش"> ${orderStatus(order)}</span></header>
+        <dl><div><dt>تاریخ ثبت</dt><dd>${escape(new Date(order.created).toLocaleDateString('fa-IR'))}</dd></div>
+          <div><dt>پرداخت</dt><dd>${escape(paymentLabel(order))}</dd></div>
+          <div><dt>مبلغ سفارش</dt><dd>${order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)}</dd></div></dl>
+        <a href="/order-result/?id=${encodeURIComponent(order.id)}">جزئیات سفارش ←</a>
+      </article>`).join('') : '<p>هنوز سفارشی در این حساب ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
       '</section><aside class="account-card"><h2>پیگیری سفارش</h2><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
     root.querySelector('#logout').onclick = () => { delete state.demoAuth; S.save(); parent.openRoute('/login/'); };
     root.querySelector('#profile-form').onsubmit = event => {
@@ -719,6 +726,15 @@
       '<p><span>زمان تحویل</span><strong>' + escape(details.date || '—') + ' · ' + escape(details.slot || '—') + '</strong></p>' +
       '<p><span>پیام هدیه</span><strong>' + escape(details.message || '—') + '</strong></p></div>';
   }
+  function orderStatus(order) {
+    switch (order.status || 'success') {
+      case 'success': return 'در انتظار آماده‌سازی';
+      case 'review': return 'در حال بررسی سفارش';
+      case 'pending': return 'در انتظار نتیجه پرداخت';
+      case 'failed': return 'پرداخت نشده';
+      default: return 'در حال بررسی';
+    }
+  }
   function paymentLabel(order) {
     return {success:'پرداخت موفق',failed:'پرداخت ناموفق',pending:'در انتظار بررسی پرداخت',review:'پرداخت موفق، سفارش در حال بررسی'}[order.status || 'success'] || 'در حال بررسی';
   }
@@ -730,7 +746,7 @@
       const values = new FormData(event.target);
       const order = state.orders.find(item => item.id === String(values.get('id')).trim());
       root.querySelector('#tracking').innerHTML = order
-        ? '<div class="ux-card"><h2>' + escape(paymentLabel(order)) + '</h2><p>وضعیت سفارش · ' + (order.status === 'failed' ? 'پرداخت نشده' : order.status === 'pending' ? 'در انتظار نتیجه پرداخت' : 'در انتظار آماده‌سازی آزمایشی') + '</p>' + orderDetails(order) + '</div>'
+        ? '<div class="ux-card"><h2>' + escape(paymentLabel(order)) + '</h2><p>وضعیت سفارش · ' + orderStatus(order) + '</p>' + orderDetails(order) + '</div>'
         : '<p class="ux-alert" role="alert">اطلاعات واردشده قابل تأیید نیست. شماره سفارش را بررسی کنید.</p>';
     };
   }
