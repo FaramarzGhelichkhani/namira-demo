@@ -31,11 +31,9 @@
     };
     updatePlayback();
     reducedMotion.addEventListener('change', updatePlayback);
-    const observeFilm = new IntersectionObserver(([entry]) => {
-      storeHeader.classList.toggle('over-film', entry.isIntersecting);
-    });
-    storeHeader.classList.add('over-film');
-    observeFilm.observe(opening);
+    const updateGlass = () => storeHeader.classList.toggle('over-film', window.scrollY < 12);
+    updateGlass();
+    window.addEventListener('scroll', updateGlass, {passive:true});
     opening.querySelector('button').addEventListener('click', () => {
       document.querySelector('.editorial-collections')?.scrollIntoView({
         behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start'
