@@ -391,3 +391,22 @@ body[data-palette] .n-header .n-menu[aria-expanded="true"]::before {background:l
 .gift-dialog {background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:24px;max-width:min(90vw,420px)}
 .gift-dialog::backdrop {background:#0009}.gift-dialog-actions{display:flex;justify-content:center;gap:12px;margin-top:20px}
 .ux-list-scenarios {margin:12px 0;color:var(--muted);font-size:13px}.ux-list-scenarios summary {cursor:pointer}.ux-list-scenarios label {display:block;margin:10px 0}.ux-list-scenarios select {margin-inline:8px}
+
+/* Journal, account entry and header contact */
+.n-top {grid-template-columns:auto minmax(150px,340px) 1fr auto auto auto}
+.n-contact {grid-column:4;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;color:var(--accent);border:1px solid var(--line);border-radius:50%}
+.n-contact svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.n-account {grid-column:5}.n-cart {grid-column:6}
+.login-page {display:grid;place-items:center;min-height:60vh;padding:36px 0}
+.login-card {width:min(100%,460px);background:var(--panel);border:1px solid var(--line);padding:clamp(24px,5vw,42px);border-radius:8px}
+.login-card h1 {font-weight:400;margin:16px 0 8px}.login-card>p {line-height:1.9}.login-eyebrow {display:block;text-align:right;font:11px Georgia,serif;letter-spacing:.18em;color:var(--muted)}
+.login-card .n-form {margin-top:24px}.login-card .primary {width:100%;margin-top:8px;padding:14px}.login-error {color:var(--accent);min-height:1.3em;font-size:13px;margin:6px 0}
+.login-demo-code {background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:4px}.login-links {display:flex;justify-content:space-between;gap:12px;margin:16px 0}.login-links button {background:none;border:0;color:var(--accent);text-decoration:underline;padding:4px;cursor:pointer}
+.magazine-page,.mag-article {max-width:1080px;margin:auto;padding:clamp(28px,5vw,60px) 0 80px}
+.magazine-heading {display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:28px}.magazine-heading h1 {font-size:clamp(27px,4vw,40px);font-weight:400;margin:12px 0}.magazine-heading a,.magazine-heading p {color:var(--muted)}.magazine-heading span {font:11px Georgia,serif;letter-spacing:.15em;color:var(--muted)}
+.mag-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 18px}.mag-card {display:block;text-decoration:none;color:var(--ink)}.mag-card-image {overflow:hidden;aspect-ratio:4/5;background:var(--panel)}.mag-card img {width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.mag-card:hover img {transform:scale(1.025)}.mag-card-copy {padding:16px 0 0}.mag-card-copy span,.mag-card-copy small {font-size:12px;color:var(--muted)}.mag-card-copy h2 {font-size:20px;font-weight:400;line-height:1.6;margin:8px 0}.mag-card-copy p {font-size:13px;line-height:1.9;color:var(--muted);margin:0 0 10px}
+.mag-article>a {color:var(--accent)}.mag-article h1 {font-size:clamp(28px,4vw,44px);font-weight:400}.mag-article-tag {color:var(--muted);margin-top:40px}.mag-lead {font-size:17px;color:var(--muted);line-height:1.9}.mag-article-image {width:100%;max-height:520px;object-fit:cover;display:block;margin:28px 0}.mag-article-text {max-width:720px;margin:40px auto;line-height:2.2}.mag-article-text a {color:var(--accent)}.mag-related {margin-top:70px}.mag-related h2 {font-weight:400}.mag-related .mag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:767px){.n-top {grid-template-columns:44px minmax(0,1fr) 44px 44px 44px;grid-template-areas:'menu brand contact account cart' 'search search search search search';gap:10px 6px}.n-contact {grid-area:contact;width:44px;height:44px}.n-account {grid-area:account}.n-cart {grid-area:cart}.mag-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.mag-card-copy h2 {font-size:16px}.mag-card-copy p {font-size:12px}.magazine-heading span {font-size:8px}.mag-article-image {max-height:360px}.mag-related .mag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.editorial-v2 .editorial-campaign:nth-child(-n+2) {aspect-ratio:16/9}
+body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy {left:24px;right:auto;text-align:left}
+@media(max-width:767px){body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy{left:12px;right:auto}}

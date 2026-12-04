@@ -373,7 +373,7 @@
       const existing = state.orders.find(order => order.id === c.retryOrderId && order.status === "failed");
       const order = existing || { id: "NM-" + Date.now().toString(36).toUpperCase(), created: new Date().toISOString() };
       Object.assign(order, {
-        items: structuredClone(state.cart), details: { ...c }, total: S.subtotal(),
+        items: structuredClone(state.cart), details: { ...c }, total: S.subtotal(), accountPhone: existing?.accountPhone || state.demoAuth?.phone || null,
         totalUsd: usesUsd() ? subtotalUsd : null, status: outcome
       });
       if (!existing) state.orders.push(order);
@@ -623,32 +623,60 @@
     render();
     if (savedListing?.scroll) requestAnimationFrame(() => window.scrollTo(0, savedListing.scroll));
   }
+  function login() {
+    if (state.demoAuth?.phone) { parent.openRoute('/account/'); return; }
+    let phone = '';
+    function digits(value) { return String(value).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)); }
+    function showPhone() {
+      root.innerHTML = '<div class="login-page"><div class="login-card"><span class="login-eyebrow" lang="en" dir="ltr">NAMIRA ACCOUNT</span><h1>ورود به نامیرا</h1><p>برای ورود یا ساخت حساب، شماره تلفن همراه خود را وارد کنید.</p><form id="phone-form" class="n-form"><label>شماره تلفن همراه<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" value="' + escape(phone) + '" required></label><p class="login-error" id="login-error" role="alert"></p><button class="primary">دریافت کد ورود</button></form><p class="ux-hint">در این دمو پیامک ارسال نمی‌شود و کد به‌صورت آزمایشی نمایش داده می‌شود.</p></div></div>';
+      root.querySelector('#phone-form').onsubmit = event => {
+        event.preventDefault();
+        phone = digits(new FormData(event.target).get('phone')).replace(/[\s-]/g, '');
+        if (!/^09\d{9}$/.test(phone)) { root.querySelector('#login-error').textContent = 'شماره همراه ۱۱ رقمی را به‌درستی وارد کنید.'; return; }
+        showCode();
+      };
+    }
+    function showCode() {
+      root.innerHTML = '<div class="login-page"><div class="login-card"><span class="login-eyebrow" lang="en" dir="ltr">VERIFICATION</span><h1>کد ورود</h1><p>کد یک‌بارمصرف برای شماره <b dir="ltr">' + escape(phone) + '</b> در نظر گرفته شده است.</p><p class="login-demo-code">کد نمونه برای دمو <strong dir="ltr">123456</strong></p><form id="code-form" class="n-form"><label>کد یک‌بارمصرف<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required></label><p class="login-error" id="code-error" role="alert"></p><button class="primary">ورود به حساب</button></form><div class="login-links"><button type="button" id="change-phone">ویرایش شماره</button><button type="button" id="resend-code">ارسال مجدد کد نمونه</button></div><p class="ux-hint">این ورود شبیه‌سازی شده و پیامک واقعی ارسال نمی‌شود.</p></div></div>';
+      root.querySelector('#code-form').onsubmit = event => {
+        event.preventDefault();
+        if (digits(new FormData(event.target).get('code')) !== '123456') { root.querySelector('#code-error').textContent = 'کد واردشده صحیح نیست.'; return; }
+        state.demoAuth = { phone }; S.save(); parent.openRoute('/account/');
+      };
+      root.querySelector('#change-phone').onclick = showPhone;
+      root.querySelector('#resend-code').onclick = () => { root.querySelector('#code-error').textContent = 'کد نمونه دوباره آماده شد.'; };
+    }
+    showPhone();
+  }
   function account() {
-    const orders = [...state.orders].reverse();
-    const profile = state.demoProfile || {};
-    root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><p>سفارش‌ها و اطلاعات شما در یک نگاه</p></header>' +
-      '<p class="ux-hint">حساب، ورود و اطلاعات زیر صرفاً نمونه‌ای برای نمایش تجربه هستند و در همین مرورگر ذخیره می‌شوند.</p>' +
+    if (!state.demoAuth?.phone) { parent.openRoute('/login/'); return; }
+    const phone = state.demoAuth.phone;
+    const orders = [...state.orders].filter(order => order.accountPhone === phone).reverse();
+    const profile = state.demoProfiles?.[phone] || {};
+    root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><p>شماره همراه <b dir="ltr">' + escape(phone) + '</b></p><button id="logout" type="button">خروج از حساب</button></header>' +
+      '<p class="ux-hint">ورود، حساب و سفارش‌ها در این نسخه آزمایشی هستند.</p>' +
       '<div class="account-grid"><section class="account-card"><h2>سفارش‌های من</h2>' +
-      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString('fa-IR')) + '</p><a href="/order-result/?id=' + encodeURIComponent(order.id) + '">جزئیات سفارش</a></div><div><span>' + escape(paymentLabel(order)) + '</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join('') : '<p>هنوز سفارشی ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
-      '</section><aside class="account-card"><h2>اطلاعات نمونه</h2><form id="profile-form" class="n-form"><label>نام<input name="name" value="' + escape(profile.name || '') + '"></label><label>ایمیل<input type="email" name="email" value="' + escape(profile.email || '') + '" dir="ltr"></label><label>آدرس<input name="address" value="' + escape(profile.address || '') + '"></label><button class="primary">ذخیره اطلاعات نمونه</button><p id="profile-feedback" role="status"></p></form><details class="ux-login-demo"><summary>نمونه ورود به حساب</summary><p>این فرم صرفاً برای نمایش است.</p><form id="login-demo" class="n-form"><label>ایمیل<input type="email" name="email" required dir="ltr"></label><button>ادامه نمونه</button><p id="login-feedback" role="status"></p></form></details><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
-    root.querySelector('#login-demo').onsubmit = event => {
-      event.preventDefault();
-      root.querySelector('#login-feedback').textContent = 'این مرحله آزمایشی است و ورود واقعی انجام نمی‌شود.';
-    };
-    root.querySelector('#profile-form').onsubmit = event => {
-      event.preventDefault();
-      state.demoProfile = Object.fromEntries(new FormData(event.target));
-      S.save(); root.querySelector('#profile-feedback').textContent = 'اطلاعات نمونه ذخیره شد.';
-    };
+      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString('fa-IR')) + '</p><a href="/order-result/?id=' + encodeURIComponent(order.id) + '">جزئیات سفارش</a></div><div><span>' + escape(paymentLabel(order)) + '</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join('') : '<p>هنوز سفارشی در این حساب ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
+      '</section><aside class="account-card"><h2>اطلاعات حساب</h2><form id="profile-form" class="n-form"><label>نام<input name="name" value="' + escape(profile.name || '') + '"></label><label>ایمیل<input type="email" name="email" value="' + escape(profile.email || '') + '" dir="ltr"></label><label>آدرس<input name="address" value="' + escape(profile.address || '') + '"></label><button class="primary">ذخیره اطلاعات</button><p id="profile-feedback" role="status"></p></form><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
+    root.querySelector('#logout').onclick = () => { delete state.demoAuth; S.save(); parent.openRoute('/login/'); };
+    root.querySelector('#profile-form').onsubmit = event => { event.preventDefault(); state.demoProfiles ||= {}; state.demoProfiles[phone] = Object.fromEntries(new FormData(event.target)); S.save(); root.querySelector('#profile-feedback').textContent = 'اطلاعات نمونه ذخیره شد.'; };
   }
   function guidePage() {
-    const care = path === '/magazine/preserved-flower-care/';
-    const article = path !== '/magazine/';
-    const title = care ? 'نگهداری گل نامیرا' : 'گل نامیرا چیست؟';
-    root.innerHTML = '<div class="ux-page ux-guide"><a href="/preserved-flowers/">← مشاهده گل‌های نامیرا</a>' +
-      (article ? '<h1>' + title + '</h1><p class="ux-hint">محتوای نمونه برای بررسی طراحی</p><div class="ux-card"><p>' +
-      (care ? 'شرایط نگهداری به نوع گل و روش آماده‌سازی آن بستگی دارد. دستورالعمل هر محصول پس از دریافت اطلاعات تأییدشده در همین بخش نمایش داده می‌شود.' : 'گل نامیرا به گل‌هایی گفته می‌شود که برای حفظ ظاهر خود فرآوری شده‌اند. ویژگی و شرایط هر محصول بر اساس اطلاعات تأییدشده آن معرفی می‌شود.') +
-      '</p></div><a href="/magazine/">همه راهنماها</a>' : '<h1>راهنمای گل نامیرا</h1><div class="ux-guide-grid"><a class="ux-card" href="/magazine/what-are-preserved-flowers/"><h2>گل نامیرا چیست؟</h2><p>آشنایی با گل‌های ماندگار ←</p></a><a class="ux-card" href="/magazine/preserved-flower-care/"><h2>نگهداری گل نامیرا</h2><p>راهنمای مراقبت ←</p></a></div>') + '</div>';
+    const articles = [
+      {slug:'what-are-preserved-flowers', title:'گل نامیرا چیست؟', tag:'آشنایی با گل‌ها', minutes:'۱', image:'editorial-preserved', intro:'آشنایی با گل‌های فرآوری‌شده و ویژگی‌های آن‌ها', paragraphs:['گل نامیرا به گل‌هایی گفته می‌شود که برای حفظ ظاهر خود فرآوری شده‌اند. نوع گل، روش فرآوری و کیفیت نگهداری در ویژگی‌های هر محصول نقش دارند.','برای انتخاب، به شکل ارائه، رنگ و اطلاعات محصول توجه کنید. مشخصات هر گل نامیرا را پیش از خرید در صفحه همان محصول ببینید.']},
+      {slug:'preserved-flower-care', title:'چطور از گل نامیرا نگهداری کنیم؟', tag:'راهنمای نگهداری', minutes:'۱', image:'editorial-vase', intro:'چند نکته برای مراقبت بهتر از گل‌های ماندگار', paragraphs:['شرایط نگهداری با توجه به نوع گل و روش آماده‌سازی متفاوت است. راهنمای ارائه‌شده همراه محصول، مرجع مناسب برای مراقبت از همان گل است.','جایی متناسب با شرایط درج‌شده برای محصول انتخاب کنید و هنگام جابه‌جایی مراقب گلبرگ‌ها و ظرف باشید. اطلاعات دقیق هر محصول پس از تأیید فروشگاه ارائه خواهد شد.']},
+      {slug:'choosing-a-bouquet', title:'چطور یک دسته‌گل مناسب انتخاب کنیم؟', tag:'راهنمای انتخاب', minutes:'۱', image:'editorial-bouquet', intro:'از رنگ و ترکیب گل‌ها تا حال‌وهوای هدیه', paragraphs:['پیش از انتخاب دسته‌گل، به سلیقه گیرنده و حال‌وهوای مناسبتی که در پیش دارید فکر کنید. ترکیب رنگ‌های ملایم یا پررنگ می‌تواند احساس متفاوتی ایجاد کند.','به اندازه دسته‌گل، شکل بسته‌بندی و توضیحات صفحه محصول نیز توجه کنید. برای دیدن گزینه‌های مختلف، دسته‌گل‌ها را مرور کنید.']},
+      {slug:'flowers-for-birthday', title:'ایده‌هایی برای انتخاب گل تولد', tag:'مناسبت‌ها', minutes:'۱', image:'editorial-birthday', intro:'هدیه‌ای متناسب با سلیقه کسی که دوستش دارید', paragraphs:['برای هدیه تولد، رنگ‌ها و گل‌های محبوب گیرنده نقطه شروع خوبی هستند. می‌توانید میان دسته‌گل، باکس گل و ترکیب‌های دیگر گزینه‌ای متناسب با سلیقه او انتخاب کنید.','اگر می‌خواهید هدیه کامل‌تری بسازید، کنار گل یک شکلات یا کیک انتخاب کنید و پیام دلخواهتان را برای کل سفارش بنویسید.']},
+      {slug:'flower-box-or-bouquet', title:'باکس گل یا دسته‌گل؟', tag:'راهنمای خرید', minutes:'۱', image:'editorial-box', intro:'مقایسه دو انتخاب محبوب برای هدیه', paragraphs:['دسته‌گل و باکس گل هر کدام شیوه متفاوتی برای ارائه گل دارند. انتخاب میان آن‌ها به سلیقه گیرنده، اندازه دلخواه و فضای نگهداری بستگی دارد.','تصاویر، ابعاد و جزئیات محصول را مرور کنید تا انتخابی متناسب با موقعیت و سلیقه خود داشته باشید.']}
+    ];
+    const article = articles.find(item => path === '/magazine/' + item.slug + '/');
+    const card = item => '<a class="mag-card" href="/magazine/' + item.slug + '/"><div class="mag-card-image"><img src="assets/campaigns/' + item.image + '.webp" alt="" loading="lazy"></div><div class="mag-card-copy"><span>' + item.tag + '</span><h2>' + item.title + '</h2><p>' + item.intro + '</p><small>زمان مطالعه ' + item.minutes + ' دقیقه</small></div></a>';
+    if (path === '/magazine/') {
+      root.innerHTML = '<div class="magazine-page"><header class="magazine-heading"><div><a href="/">خانه</a><h1>مجله نامیرا</h1><p>قصه‌ها و راهنمای انتخاب گل و هدیه</p></div><span lang="en" dir="ltr">THE NAMIRA JOURNAL</span></header><div class="mag-grid">' + articles.map(card).join('') + '</div></div>';
+      return;
+    }
+    if (!article) { root.innerHTML = '<div class="ux-page"><h1>مقاله پیدا نشد</h1><a href="/magazine/">بازگشت به مجله</a></div>'; return; }
+    root.innerHTML = '<article class="mag-article"><a href="/magazine/">← مجله نامیرا</a><p class="mag-article-tag">' + article.tag + ' · ' + article.minutes + ' دقیقه مطالعه</p><h1>' + article.title + '</h1><p class="mag-lead">' + article.intro + '</p><img class="mag-article-image" src="assets/campaigns/' + article.image + '.webp" alt=""><div class="mag-article-text">' + article.paragraphs.map(p => '<p>' + p + '</p>').join('') + '<a href="/flowers/">مشاهده محصولات ←</a></div><section class="mag-related"><h2>از مجله نامیرا</h2><div class="mag-grid">' + articles.filter(item => item.slug !== article.slug).slice(0,2).map(card).join('') + '</div></section></article>';
   }
   function infoPage() {
     const international = path === '/international/';
@@ -673,15 +701,15 @@
     return {success:'پرداخت موفق',failed:'پرداخت ناموفق',pending:'در انتظار بررسی پرداخت',review:'پرداخت موفق، سفارش در حال بررسی'}[order.status || 'success'] || 'در حال بررسی';
   }
   function tracking() {
-    root.innerHTML = '<div class="ux-page"><h1>پیگیری سفارش</h1><p class="ux-hint">برای مشاهده سفارش آزمایشی، شماره سفارش و ایمیل خریدار را وارد کنید. اطلاعات این دمو در همین مرورگر ذخیره می‌شوند.</p>' +
-      '<form class="n-form ux-card"><label>شماره سفارش<input name="id" required placeholder="NM-…" dir="ltr"></label><label>ایمیل خریدار<input name="email" type="email" required dir="ltr"></label><button class="primary">مشاهده سفارش</button></form><div id="tracking" aria-live="polite"></div></div>';
+    root.innerHTML = '<div class="ux-page"><h1>پیگیری سفارش</h1><p class="ux-hint">برای مشاهده سفارش آزمایشی، شماره سفارش را وارد کنید. اطلاعات این دمو در همین مرورگر ذخیره می‌شوند.</p>' +
+      '<form class="n-form ux-card"><label>شماره سفارش<input name="id" required placeholder="NM-…" dir="ltr"></label><button class="primary">مشاهده سفارش</button></form><div id="tracking" aria-live="polite"></div></div>';
     root.querySelector('form').onsubmit = (event) => {
       event.preventDefault();
       const values = new FormData(event.target);
-      const order = state.orders.find(item => item.id === String(values.get('id')).trim() && String(item.details?.email || '').toLowerCase() === String(values.get('email')).trim().toLowerCase());
+      const order = state.orders.find(item => item.id === String(values.get('id')).trim());
       root.querySelector('#tracking').innerHTML = order
         ? '<div class="ux-card"><h2>' + escape(paymentLabel(order)) + '</h2><p>وضعیت سفارش · ' + (order.status === 'failed' ? 'پرداخت نشده' : order.status === 'pending' ? 'در انتظار نتیجه پرداخت' : 'در انتظار آماده‌سازی آزمایشی') + '</p>' + orderDetails(order) + '</div>'
-        : '<p class="ux-alert" role="alert">اطلاعات واردشده قابل تأیید نیست. شماره سفارش و ایمیل را بررسی کنید.</p>';
+        : '<p class="ux-alert" role="alert">اطلاعات واردشده قابل تأیید نیست. شماره سفارش را بررسی کنید.</p>';
     };
   }
   function result() {
@@ -755,6 +783,7 @@
   else if (path === "/checkout/") checkout();
   else if (path === "/flowers/" || path === "/occasions/") collectionLanding();
   else if (path === "/account/") account();
+  else if (path === "/login/") login();
   else if (path.startsWith("/magazine/")) guidePage();
   else if (path === "/delivery/" || path === "/international/") infoPage();
   else if (path === "/track-order/") tracking();
@@ -776,4 +805,5 @@
     });
   };
 })();
+
 
