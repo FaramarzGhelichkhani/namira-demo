@@ -14,7 +14,7 @@
   };
   window.openRoute = (path) => {
     window.storeRoute = path;
-    history.replaceState(null, "", "#" + path);
+    if (location.hash !== "#" + path) history.pushState(null, "", "#" + path);
     if (path === "/") {
       home();
       return;
@@ -82,8 +82,10 @@
     shortcuts.append(button);
   }
   document.getElementById("previewControls").append(shortcuts);
+  window.addEventListener("popstate", () => openRoute(location.hash.startsWith("#/") ? location.hash.slice(1) : "/"));
   if (location.hash.startsWith("#/")) openRoute(location.hash.slice(1));
   else load();
 })();
 window.addEventListener("resize", () => requestAnimationFrame(() => size()));
 frame.addEventListener("load", () => size());
+

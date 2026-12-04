@@ -18,23 +18,9 @@
         })[c],
     );
   const link = (url, label) => '<a href="' + url + '">' + label + "</a>";
-  function summary(useUsd = false) {
-    const subtotal = useUsd ? S.subtotalUsd() : S.subtotal();
-    const shipping = useUsd ? S.shippingUsd() : S.shipping();
-    const format = useUsd ? S.usd : money;
-    return (
-      '<div class="n-panel n-summary"><h2>خلاصه سفارش</h2><p><span>کالاها</span><b>' +
-      (subtotal === null ? "اعلام نشده" : format(subtotal)) +
-      "</b></p><p><span>ارسال آزمایشی</span><b>" +
-      (shipping === null ? "پس از انتخاب مقصد" : format(shipping)) +
-      "</b></p><p><span>مبلغ کل</span><b>" +
-      (subtotal === null || shipping === null ? "اعلام نشده" : format(subtotal + shipping)) +
-      "</b></p><small>هزینه ارسال با انتخاب مقصد به‌روز می‌شود.</small></div>"
-    );
-  }
   function empty() {
     root.innerHTML =
-      "<h1>سبد خرید خالی است</h1>" + link("/flowers/", "مشاهده محصولات");
+      '<div class="ux-page ux-empty"><h1>سبد خرید شما خالی است</h1><p class="ux-hint">برای شروع، گل یا هدیه مورد علاقه‌تان را انتخاب کنید.</p>' + link("/flowers/", "مشاهده محصولات ←") + '</div>';
   }
   function cart() {
     if (!state.cart.length) {
@@ -42,11 +28,13 @@
       return;
     }
     const subtotalUsd = S.subtotalUsd();
-    if (subtotalUsd === null && state.checkout.currency === "USD") state.checkout.currency = "IRR";
+
     const useUsd = state.checkout.currency === "USD";
     const itemMoney = (item) => useUsd ? S.usdPrice(item.id,item.variant) : item.price;
     const format = useUsd ? S.usd : money;
+    const unavailableUsd = useUsd && subtotalUsd === null;
     root.innerHTML =
+      (unavailableUsd ? '<p class="ux-alert" role="alert">قیمت دلاری بعضی اقلام مشخص نیست. برای ادامه تومان را انتخاب کنید یا اقلام را اصلاح کنید.</p>' : '') +
       '<div class="cart-heading"><h1>سبد خرید</h1><div class="cart-currency" role="group" aria-label="ارز سفارش"><span>ارز سفارش</span>' +
       '<button data-currency="IRR" aria-pressed="' + !useUsd + '">تومان</button>' +
       '<button data-currency="USD" aria-pressed="' + useUsd + '" ' + (subtotalUsd === null ? 'disabled' : '') + '>دلار $</button></div></div><div class="cart-content"><div>' +
@@ -55,13 +43,13 @@
           const p = S.product(x.id);
           return (
             '<article class="n-line"><img src="' +
-            S.image(p.image) +
+            (x.id === 'rose' && x.variant?.startsWith('white') ? 'assets/gallery/rose-white-full.webp' : 'assets/gallery/' + encodeURIComponent(p.id) + '-full.webp') +
             '" alt="' +
             p.name +
             '"><div><h2>' +
             link("/product/" + p.slug + "/", p.name) +
             "</h2><p>" +
-            format(itemMoney(x)) +
+            (itemMoney(x) == null ? 'اعلام نشده' : format(itemMoney(x))) +
             "</p>" +
             '</div><div class="cart-choices">' +
             (x.id === "rose" ? '<div class="variant-badges"><span>' + (x.variant?.startsWith("white") ? "سفید" : "قرمز") + '</span><span>' + (x.variant?.endsWith("large") ? "بزرگ" : "کوچک") + '</span></div>' : '') +
@@ -72,11 +60,12 @@
             '<button data-remove="' +
             i +
             '" aria-label="حذف محصول" class="cart-remove">×</button><b>' +
-            format(itemMoney(x) * x.qty) +
+            (itemMoney(x) == null ? 'اعلام نشده' : format(itemMoney(x) * x.qty)) +
             "</b></article>"
           );
         })
         .join("") +
+      '<div class="cart-demo"><label>سناریوی آزمایشی سبد<select id="cart-scenario"><option value="normal">وضعیت عادی</option><option value="price">تغییر قیمت</option><option value="stock">تغییر موجودی</option><option value="conflict">تعارض تحویل</option></select></label><div id="cart-scenario-message" aria-live="polite"></div></div>' +
       '<h2>همراه هدیه</h2><div class="n-tools">' +
       S.catalog
         .filter((x) => ["cake", "choc"].includes(x.id))
@@ -91,7 +80,7 @@
             "</button>",
         )
         .join("") +
-      '</div></div><a class="cart-continue primary" href="/checkout/">ادامه ثبت سفارش <span aria-hidden="true">←</span></a></div>';
+      '</div></div><a class="cart-continue primary" href="/checkout/">ادامه ثبت سفارش <span aria-hidden="true">←</span></a><dialog id="addon-dialog"><form method="dialog"><h2 id="addon-title"></h2><p id="addon-price"></p><div class="ux-actions"><button value="cancel">انصراف</button><button value="confirm" class="primary">افزودن به سبد</button></div></form></dialog></div>';
     root.querySelectorAll('[data-currency]').forEach(button => {
       button.onclick = () => { state.checkout.currency = button.dataset.currency; S.save(); cart(); };
     });
@@ -107,18 +96,44 @@
       (el) =>
         (el.onclick = () => {
           state.cart.splice(Number(el.dataset.remove), 1);
+          if (!state.cart.length) { state.checkout = {}; state.cartScenario = 'normal'; }
+          else if (state.cartScenario === 'stock') state.cartScenario = 'normal';
           S.save();
           cart();
         }),
     );
-    root.querySelectorAll("[data-addon]").forEach(
-      (el) =>
-        (el.onclick = () => {
-          const p = S.product(el.dataset.addon);
-          S.add([{ id: p.id, variant: "standard", price: p.price, qty: 1 }]);
-          cart();
-        }),
-    );
+    const scenario = root.querySelector('#cart-scenario');
+    const notice = root.querySelector('#cart-scenario-message');
+    const checkoutLink = root.querySelector('.cart-continue');
+    scenario.value = state.cartScenario || 'normal';
+    function updateCartScenario() {
+      const messages = {price:'قیمت یکی از اقلام تغییر کرده است. قیمت قبلی و جدید نمونه را بررسی و تأیید کنید.', stock:'موجودی یکی از اقلام تغییر کرده است. آن را حذف یا سفارش را اصلاح کنید.', conflict:'اقلام در زمان نمونه انتخاب‌شده قابل تحویل نیستند. زمان یا سبد را اصلاح کنید.'};
+      const message = messages[scenario.value];
+      notice.innerHTML = message ? '<p class="ux-alert">' + message + '</p>' + (scenario.value === 'price' ? '<p>قیمت قبلی نمونه: ' + money(state.cart[0].price) + ' · قیمت جدید نمونه: ' + money(Math.round(state.cart[0].price * 1.05)) + '</p><button id="accept-price">تأیید قیمت نمونه</button>' : '') : '';
+      checkoutLink.setAttribute('aria-disabled', String(!!message || unavailableUsd));
+      notice.querySelector('#accept-price')?.addEventListener('click', () => {
+        state.cart[0].price = Math.round(state.cart[0].price * 1.05);
+        state.cartScenario = 'normal'; S.save(); cart();
+      });
+    }
+    scenario.onchange = () => { state.cartScenario = scenario.value; S.save(); updateCartScenario(); };
+    checkoutLink.addEventListener('click', event => { if (scenario.value !== 'normal') event.preventDefault(); });
+    updateCartScenario();
+    const addonDialog = root.querySelector('#addon-dialog');
+    let addon = null;
+    root.querySelectorAll('[data-addon]').forEach(button => button.onclick = () => {
+      addon = S.product(button.dataset.addon);
+      root.querySelector('#addon-title').textContent = addon.name;
+      root.querySelector('#addon-price').textContent = money(addon.price);
+      addonDialog.showModal();
+    });
+    addonDialog.addEventListener('close', () => {
+      if (addonDialog.returnValue === 'confirm' && addon) {
+        S.add([{ id: addon.id, variant: 'standard', price: addon.price, qty: 1 }]);
+        cart();
+      }
+      addon = null;
+    });
 
   }
   let step = Math.min(3, Math.max(1, Number(state.checkout.step) || 1));
@@ -148,10 +163,6 @@
     const subtotalUsd = S.subtotalUsd();
     const shippingUsd = S.shippingUsd();
     const usdAvailable = subtotalUsd !== null && shippingUsd !== null;
-    if (step === 3 && c.currency === "USD" && !usdAvailable) {
-      c.currency = "IRR";
-      S.save();
-    }
     const usesUsd = () => c.currency === "USD";
     let body = "";
     if (step === 1) {
@@ -174,8 +185,8 @@
         );
       }).join("");
       body =
-        '<h2>مقصد و زمان تحویل</h2><label>شهر<select name="city" required><option value="">انتخاب شهر</option>' +
-        ["تهران", "اصفهان", "شیراز", "مشهد"]
+        '<h2>مقصد و زمان تحویل</h2><label class="demo-outcome">سناریوی تحویل آزمایشی<select name="deliveryScenario"><option value="normal">شرایط عادی</option><option value="uncovered">مقصد نامعتبر</option><option value="no-slots">بازه ناموجود</option><option value="conflict">تعارض تحویل اقلام</option></select></label><div id="delivery-warning" role="status"></div><p class="ux-hint">یک مقصد و زمان مشترک برای همه اقلام سفارش انتخاب کنید.</p><label>شهر<select name="city" required><option value="">انتخاب شهر</option>' +
+        ["تهران", "اصفهان", "شیراز", "مشهد", "تبریز", "کرج", "رشت", "اهواز", "شهر دیگر (نمونه)"]
           .map(
             (x) =>
               "<option " +
@@ -187,9 +198,9 @@
           .join("") +
         "</select></label>" +
         field("address", "آدرس آزمایشی", "خیابان نمونه، پلاک ۱۲") +
-        '<label>روز تحویل<select name="date" required>' +
+        '<label>روز تحویل<select name="date" required><option value="">انتخاب روز</option>' +
         dates +
-        '</select></label><label>بازه زمانی<select name="slot" required>' +
+        '</select></label><label>بازه زمانی<select name="slot" required><option value="">انتخاب بازه</option>' +
         ["۹ تا ۱۲", "۱۲ تا ۱۵", "۱۵ تا ۱۸"]
           .map(
             (x) =>
@@ -203,9 +214,10 @@
         "</select></label><p>همه اقلام به یک مقصد و در یک بازه مشترک تحویل داده می‌شوند.</p>";
     } else if (step === 2) {
       body =
-        "<h2>خریدار و گیرنده</h2>" +
+        '<h2>خریدار و گیرنده</h2><p class="ux-hint">پیام هدیه برای همه اقلام سفارش مشترک است.</p>' +
         field("buyer", "نام خریدار", "خریدار نمونه") +
         field("email", "ایمیل آزمایشی", "buyer@example.com", "email") +
+        '<fieldset class="recipient-choice"><legend>هدیه برای چه کسی است؟</legend><label><input type="radio" name="recipientType" value="other" ' + (c.recipientType !== "self" ? "checked" : "") + '> شخص دیگر</label><label><input type="radio" name="recipientType" value="self" ' + (c.recipientType === "self" ? "checked" : "") + '> خودم</label></fieldset>' +
         field("recipient", "نام گیرنده", "گیرنده نمونه") +
         field("phone", "تلفن آزمایشی", "09120000000", "tel") +
         '<label>پیام هدیه<textarea name="message" maxlength="400">' +
@@ -233,7 +245,9 @@
       }).join("");
       const subtotal = usesUsd() ? subtotalUsd : S.subtotal();
       const shipping = usesUsd() ? shippingUsd : S.shipping();
-      body = '<div class="checkout-review">' +
+      body = (state.pendingPayment ? '<p class="ux-alert" role="status">پرداخت قبلی هنوز در انتظار بررسی است. <a href="/order-result/?id=' + encodeURIComponent(state.pendingPayment) + '">بررسی وضعیت پرداخت</a></p>' : '') +
+        (usesUsd() && !usdAvailable ? '<p class="ux-alert" role="alert">مبلغ دلاری برای بعضی اقلام موجود نیست. <a href="/cart/">ویرایش سبد یا انتخاب تومان</a></p>' : '') +
+        '<div class="checkout-review">' +
         '<div class="review-intro"><span lang="en" dir="ltr">THE FINAL DETAILS</span>' +
         '<h2>مرور سفارش</h2><p>جزئیات هدیه و تحویل را پیش از پرداخت بررسی کنید.</p></div>' +
         '<div class="review-grid"><div class="review-main">' +
@@ -251,8 +265,7 @@
         '<div><dt>ایمیل</dt><dd dir="auto">' + escape(c.email) + '</dd></div>' +
         '<div><dt>پیام هدیه</dt><dd>' + escape(c.message || "—") + '</dd></div></dl></section></div>' +
         '<aside class="review-total"><h3>خلاصه پرداخت</h3><div class="review-total-line"><span>مبلغ محصولات</span><strong>' +
-        formatReviewPrice(subtotal) + '</strong></div><div class="review-total-line"><span>هزینه ارسال آزمایشی</span><strong>' +
-        formatReviewPrice(shipping) + '</strong></div><div class="review-total-line review-grand-total"><span>مبلغ قابل پرداخت</span><strong>' +
+        formatReviewPrice(subtotal) + '</strong></div><div class="review-total-line review-grand-total"><span>مبلغ قابل پرداخت</span><strong>' +
         formatReviewPrice(subtotal == null || shipping == null ? null : subtotal + shipping) +
         '</strong></div><p>ارز سفارش · ' + (usesUsd() ? 'دلار' : 'تومان') +
         ' <a href="/cart/">تغییر</a></p><p class="review-note">پرداخت در این نسخه آزمایشی است.</p></aside></div></div>';
@@ -275,7 +288,8 @@
       (step > 1
         ? '<button type="button" id="previous">مرحله قبل</button>'
         : "") +
-      '<button class="primary">' +
+      (step === 3 ? '<label class="demo-outcome">سناریوی پرداخت آزمایشی<select name="demoOutcome"><option value="success">پرداخت موفق</option><option value="failed">پرداخت ناموفق</option><option value="pending">پرداخت در انتظار</option><option value="review">پرداخت موفق، سفارش در بررسی</option></select></label>' : '') +
+      '<button class="primary" ' + (step === 3 && (!usdAvailable && usesUsd() || state.pendingPayment) ? 'disabled' : '') + '>' +
       (step === 3 ? "پرداخت آزمایشی" : "ادامه") +
       "</button></div></form></div>";
     const form = root.querySelector("form");
@@ -290,6 +304,43 @@
           : money(item.price * item.qty);
       });
     };
+    const city = form.elements.city;
+    let previousCity = c.city || "";
+    const date = form.elements.date;
+    if (city) city.addEventListener("change", () => {
+      if (previousCity && previousCity !== city.value) { form.elements.address.value = ""; form.elements.date.value = ""; form.elements.slot.value = ""; }
+      previousCity = city.value;
+      updateAmounts();
+    });
+    if (date) date.addEventListener("change", () => { form.elements.slot.value = ""; });
+    form.querySelectorAll('[name="recipientType"]').forEach(radio => radio.addEventListener("change", () => {
+      if (radio.checked && radio.value === "self") form.elements.recipient.value = form.elements.buyer.value;
+    }));
+    const deliveryScenario = form.elements.deliveryScenario;
+    if (deliveryScenario) {
+      deliveryScenario.value = c.deliveryScenario || 'normal';
+      const messages = { uncovered:'ارسال به این مقصد نمونه در دسترس نیست. مقصد دیگری انتخاب کنید.', 'no-slots':'برای این روز نمونه بازه‌ای در دسترس نیست. روز دیگری انتخاب کنید.', conflict:'همه اقلام در بازه نمونه قابل تحویل نیستند. زمان یا اقلام را اصلاح کنید.' };
+      const updateDelivery = () => {
+        const warning = root.querySelector('#delivery-warning');
+        const message = messages[deliveryScenario.value] || '';
+        warning.textContent = message;
+        warning.className = message ? 'ux-alert' : '';
+        form.querySelector('button.primary').disabled = !!message;
+      };
+      deliveryScenario.addEventListener('change', updateDelivery);
+      updateDelivery();
+    }
+    form.addEventListener('invalid', event => {
+      const input = event.target;
+      input.setAttribute('aria-invalid', 'true');
+      let message = input.parentElement.querySelector('.ux-field-error');
+      if (!message) { message = document.createElement('span'); message.className = 'ux-field-error'; message.setAttribute('role','alert'); input.after(message); }
+      message.textContent = input.validity.valueMissing ? 'این مورد را تکمیل کنید.' : 'مقدار واردشده را بررسی کنید.';
+    }, true);
+    form.addEventListener('input', event => {
+      const input = event.target;
+      if (input.validity?.valid) { input.removeAttribute('aria-invalid'); input.parentElement.querySelector('.ux-field-error')?.remove(); }
+    });
     form.addEventListener("input", updateAmounts);
     form.addEventListener("change", updateAmounts);
     root.querySelector("#previous")?.addEventListener("click", () => {
@@ -307,26 +358,27 @@
       e.preventDefault();
       Object.assign(c, Object.fromEntries(new FormData(form)));
       S.save();
+      if (step === 1 && c.deliveryScenario && c.deliveryScenario !== 'normal') return;
       if (step < 3) {
         step++;
         checkout();
         window.scrollTo(0, 0);
         return;
       }
+      if (state.pendingPayment || (usesUsd() && !usdAvailable)) return;
       const button = form.querySelector("button.primary");
       button.disabled = true;
       button.textContent = "در حال ثبت آزمایشی…";
-      const order = {
-        id: "NM-" + Date.now().toString(36).toUpperCase(),
-        items: structuredClone(state.cart),
-        details: { ...c },
-        total: S.subtotal() + S.shipping(),
-        totalUsd: usesUsd() ? subtotalUsd + shippingUsd : null,
-        created: new Date().toISOString(),
-      };
-      state.orders.push(order);
-      state.cart = [];
-      state.checkout = {};
+      const outcome = c.demoOutcome || "success";
+      const existing = state.orders.find(order => order.id === c.retryOrderId && order.status === "failed");
+      const order = existing || { id: "NM-" + Date.now().toString(36).toUpperCase(), created: new Date().toISOString() };
+      Object.assign(order, {
+        items: structuredClone(state.cart), details: { ...c }, total: S.subtotal(),
+        totalUsd: usesUsd() ? subtotalUsd : null, status: outcome
+      });
+      if (!existing) state.orders.push(order);
+      if (outcome === "pending") state.pendingPayment = order.id;
+      if (outcome === "success" || outcome === "review") { state.cart = []; state.checkout = {}; }
       S.save();
       parent.openRoute("/order-result/?id=" + order.id);
     };
@@ -405,12 +457,16 @@
         <h1>${escape(routeInfo.title)}</h1>
       </div>
       ${path === '/occasions/' ? '<nav class="occasion-nav" aria-label="انتخاب مناسبت">' + Object.entries(routes).filter(([url]) => url.startsWith('/occasions/') && url !== path).map(([url,item]) => link(url,item.title)).join('') + '</nav>' : ''}
+      <details class="ux-list-scenarios"><summary>حالت‌های آزمایشی فهرست</summary><label>حالت نمونه<select id="listing-scenario"><option value="normal">عادی</option><option value="loading">در حال بارگذاری</option><option value="error">خطای بارگذاری</option><option value="empty">بدون محصول</option></select></label></details>
       <div class="plp-layout">
         <aside class="plp-sidebar" aria-label="فیلتر محصولات">
           <form id="filters" class="plp-filters">
             <div class="plp-filter-header"><h2>فیلترها</h2><button type="button" class="plp-close" aria-label="بستن فیلترها">×</button></div>
             <label>جست‌وجو در محصولات<input name="q" type="search" placeholder="نام محصول" value="${escape(query)}"></label>
             <label>نوع محصول<select name="category"><option value="">همه محصولات</option>${categories.map(([value,label]) => '<option value="' + value + '">' + label + '</option>').join("")}</select></label>
+            <label>رنگ نمونه<select name="color"><option value="">همه رنگ‌ها</option><option value="red">قرمز</option><option value="white">سفید</option></select></label>
+            <label>مناسبت<select name="occasion"><option value="">همه مناسبت‌ها</option><option value="birthday">تولد</option><option value="love">عاشقانه و سالگرد</option><option value="funeral">مراسم ختم</option><option value="mother">روز مادر</option></select></label>
+            <label>موجودی<select name="availability"><option value="">همه محصولات</option><option value="in-stock">فقط موجود</option></select></label>
             <label>حداکثر قیمت <span class="plp-unit">تومان</span><input name="max" type="number" min="0" step="any" inputmode="numeric" placeholder="بدون محدودیت"></label>
             <div class="plp-filter-actions"><button type="submit" class="primary">نمایش محصولات</button><button type="reset">پاک کردن فیلترها</button></div>
           </form>
@@ -427,15 +483,21 @@
     const dialog = root.querySelector("#filter-dialog");
     const openButton = root.querySelector(".plp-open");
     const sort = root.querySelector("#sort");
+    const listingScenario = root.querySelector("#listing-scenario");
     const categoryNames = Object.fromEntries(categories);
-    let applied = { q: query, category: "", max: "" };
-    let page = 1;
+    const savedListing = state.listing?.path === path && state.listing?.query === query ? state.listing : null;
+    let applied = savedListing?.filters || { q: query, category: "", max: "", color: "", occasion: "", availability: "" };
+    let page = savedListing?.page || 1;
+    if (savedListing?.sort) sort.value = savedListing.sort;
 
     function readFilters() {
       return {
         q: form.elements.q.value.trim(),
         category: form.elements.category.value,
         max: form.elements.max.value,
+        color: form.elements.color.value,
+        occasion: form.elements.occasion.value,
+        availability: form.elements.availability.value,
       };
     }
     function restoreFilters() {
@@ -465,13 +527,29 @@
     });
 
     function render() {
+      if (listingScenario.value === 'loading' || listingScenario.value === 'error') {
+        root.querySelector('#results-count').textContent = '';
+        root.querySelector('#active-filters').innerHTML = '';
+        root.querySelector('#pager').innerHTML = '';
+        root.querySelector('#products').innerHTML = listingScenario.value === 'loading'
+          ? '<p role="status">در حال بارگذاری محصولات نمونه…</p>'
+          : '<div class="plp-empty"><h2>محصولات بارگذاری نشدند</h2><p>لطفاً دوباره تلاش کنید.</p><button id="retry-listing">تلاش دوباره</button></div>';
+        root.querySelector('#retry-listing')?.addEventListener('click', () => { listingScenario.value = 'normal'; render(); });
+        return;
+      }
+      const keyword = applied.q.trim().replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک');
+      const preservedSearch = ['نامیرا', 'ماندگار', 'جاودان'].some(word => keyword.includes(word));
       let products = S.catalog.filter((product) =>
         (!routeInfo.occasion || routeInfo.occasion === product.occasion) &&
         (!routeInfo.allowed || routeInfo.allowed.includes(product.category)) &&
-        (!applied.q || product.name.includes(applied.q)) &&
+        (!keyword || product.name.replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک').includes(keyword) || (preservedSearch && product.category === 'preserved')) &&
         (!applied.max || product.price <= Number(applied.max)) &&
-        (!applied.category || product.category === applied.category)
+        (!applied.category || product.category === applied.category) &&
+        (!applied.color || product.id === "rose") &&
+        (!applied.occasion || product.occasion === applied.occasion || (applied.occasion === 'funeral' && ['fresh','vase'].includes(product.category)) || (applied.occasion === 'mother' && ['fresh','preserved','choc'].includes(product.category))) &&
+        (!applied.availability || product.available !== false)
       );
+      if (listingScenario.value === 'empty') products = [];
       if (sort.value) {
         products.sort((a, b) => sort.value === "low" ? a.price - b.price : b.price - a.price);
       }
@@ -480,6 +558,9 @@
         applied.q && ["q", "جست‌وجو: " + applied.q],
         applied.category && ["category", categoryNames[applied.category]],
         applied.max && ["max", "تا " + money(Number(applied.max))],
+        applied.color && ["color", applied.color === "white" ? "سفید" : "قرمز"],
+        applied.occasion && ["occasion", ({birthday:'تولد',love:'عاشقانه و سالگرد',funeral:'مراسم ختم',mother:'روز مادر'})[applied.occasion]],
+        applied.availability && ["availability", "موجود"],
       ].filter(Boolean);
       const count = root.querySelector(".plp-filter-count");
       count.hidden = !active.length;
@@ -500,9 +581,9 @@
       page = Math.max(1, Math.min(page, total));
       root.querySelector("#products").innerHTML = products.length
         ? products.slice((page - 1) * 12, page * 12).map((product) => S.productCard(product)).join("")
-        : '<div class="plp-empty"><h2>محصولی پیدا نشد</h2><p>فیلترها یا عبارت جست‌وجو را تغییر دهید.</p><button type="button" id="clear-empty">پاک کردن فیلترها</button></div>';
+        : '<div class="plp-empty"><h2>محصولی پیدا نشد</h2><p>فیلترها یا عبارت جست‌وجو را تغییر دهید یا دسته‌های دیگر را ببینید.</p><a href="/flowers/">مشاهده دسته‌ها</a><button type="button" id="clear-empty">پاک کردن فیلترها</button></div>';
       root.querySelector("#clear-empty")?.addEventListener("click", () => {
-        applied = { q: "", category: "", max: "" };
+        applied = { q: "", category: "", max: "", color: "", occasion: "", availability: "" };
         restoreFilters();
         page = 1;
         render();
@@ -526,47 +607,107 @@
     };
     form.onreset = (event) => {
       event.preventDefault();
-      applied = { q: "", category: "", max: "" };
+      applied = { q: "", category: "", max: "", color: "", occasion: "", availability: "" };
       restoreFilters();
       page = 1;
       render();
     };
     sort.onchange = () => { page = 1; render(); };
+    listingScenario.onchange = render;
+    document.addEventListener("click", event => {
+      if (event.target.closest('.catalog-tile a')) {
+        state.listing = { path, query, filters: applied, page, sort: sort.value, scroll: window.scrollY };
+        S.save();
+      }
+    }, true);
     render();
+    if (savedListing?.scroll) requestAnimationFrame(() => window.scrollTo(0, savedListing.scroll));
   }
   function account() {
     const orders = [...state.orders].reverse();
+    const profile = state.demoProfile || {};
     root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><p>سفارش‌ها و اطلاعات شما در یک نگاه</p></header>' +
+      '<p class="ux-hint">حساب، ورود و اطلاعات زیر صرفاً نمونه‌ای برای نمایش تجربه هستند و در همین مرورگر ذخیره می‌شوند.</p>' +
       '<div class="account-grid"><section class="account-card"><h2>سفارش‌های من</h2>' +
-      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString("fa-IR")) + '</p></div><div><span>ثبت آزمایشی</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join("") : '<p>هنوز سفارشی ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
-      '</section><aside class="account-card"><h2>اطلاعات حساب</h2><p>ورود و ثبت‌نام در این نسخه نمایشی فعال نیست. سفارش‌های آزمایشی در همین مرورگر نمایش داده می‌شوند.</p><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
+      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString('fa-IR')) + '</p><a href="/order-result/?id=' + encodeURIComponent(order.id) + '">جزئیات سفارش</a></div><div><span>' + escape(paymentLabel(order)) + '</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join('') : '<p>هنوز سفارشی ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
+      '</section><aside class="account-card"><h2>اطلاعات نمونه</h2><form id="profile-form" class="n-form"><label>نام<input name="name" value="' + escape(profile.name || '') + '"></label><label>ایمیل<input type="email" name="email" value="' + escape(profile.email || '') + '" dir="ltr"></label><label>آدرس<input name="address" value="' + escape(profile.address || '') + '"></label><button class="primary">ذخیره اطلاعات نمونه</button><p id="profile-feedback" role="status"></p></form><details class="ux-login-demo"><summary>نمونه ورود به حساب</summary><p>این فرم صرفاً برای نمایش است.</p><form id="login-demo" class="n-form"><label>ایمیل<input type="email" name="email" required dir="ltr"></label><button>ادامه نمونه</button><p id="login-feedback" role="status"></p></form></details><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
+    root.querySelector('#login-demo').onsubmit = event => {
+      event.preventDefault();
+      root.querySelector('#login-feedback').textContent = 'این مرحله آزمایشی است و ورود واقعی انجام نمی‌شود.';
+    };
+    root.querySelector('#profile-form').onsubmit = event => {
+      event.preventDefault();
+      state.demoProfile = Object.fromEntries(new FormData(event.target));
+      S.save(); root.querySelector('#profile-feedback').textContent = 'اطلاعات نمونه ذخیره شد.';
+    };
+  }
+  function guidePage() {
+    const care = path === '/magazine/preserved-flower-care/';
+    const article = path !== '/magazine/';
+    const title = care ? 'نگهداری گل نامیرا' : 'گل نامیرا چیست؟';
+    root.innerHTML = '<div class="ux-page ux-guide"><a href="/preserved-flowers/">← مشاهده گل‌های نامیرا</a>' +
+      (article ? '<h1>' + title + '</h1><p class="ux-hint">محتوای نمونه برای بررسی طراحی</p><div class="ux-card"><p>' +
+      (care ? 'شرایط نگهداری به نوع گل و روش آماده‌سازی آن بستگی دارد. دستورالعمل هر محصول پس از دریافت اطلاعات تأییدشده در همین بخش نمایش داده می‌شود.' : 'گل نامیرا به گل‌هایی گفته می‌شود که برای حفظ ظاهر خود فرآوری شده‌اند. ویژگی و شرایط هر محصول بر اساس اطلاعات تأییدشده آن معرفی می‌شود.') +
+      '</p></div><a href="/magazine/">همه راهنماها</a>' : '<h1>راهنمای گل نامیرا</h1><div class="ux-guide-grid"><a class="ux-card" href="/magazine/what-are-preserved-flowers/"><h2>گل نامیرا چیست؟</h2><p>آشنایی با گل‌های ماندگار ←</p></a><a class="ux-card" href="/magazine/preserved-flower-care/"><h2>نگهداری گل نامیرا</h2><p>راهنمای مراقبت ←</p></a></div>') + '</div>';
+  }
+  function infoPage() {
+    const international = path === '/international/';
+    root.innerHTML = '<div class="ux-page ux-guide"><p class="ux-eyebrow" lang="en" dir="ltr">NAMIRA GUIDE</p><h1>' + (international ? 'سفارش از خارج کشور' : 'راهنمای ارسال') + '</h1><p class="ux-hint">' +
+      (international ? 'برای عزیزانتان در ایران گل و هدیه انتخاب کنید.' : 'سفارش خود را برای یک مقصد و یک زمان مشترک آماده کنید.') + '</p><div class="ux-guide-grid">' +
+      '<section class="ux-card"><h2>انتخاب هدیه</h2><p>محصول مورد علاقه‌تان را انتخاب کنید و در صورت تمایل یک هدیه به آن اضافه کنید.</p></section>' +
+      '<section class="ux-card"><h2>مقصد و زمان</h2><p>شهر و نشانی گیرنده و یک روز و بازه مشترک برای سفارش را وارد کنید.</p></section>' +
+      '<section class="ux-card"><h2>' + (international ? 'پرداخت دلاری' : 'پیگیری سفارش') + '</h2><p>' + (international ? 'ارز سفارش در سبد خرید انتخاب می‌شود. در این نسخه پرداخت آزمایشی است.' : 'پس از ثبت آزمایشی، شماره سفارش برای پیگیری نمایش داده می‌شود.') + '</p></section></div>' +
+      '<div class="ux-actions"><a class="ux-primary-link" href="/flowers/">مشاهده محصولات ←</a><a href="/track-order/">پیگیری سفارش</a></div></div>';
+  }
+  function orderDetails(order) {
+    const details = order.details || {};
+    return '<div class="ux-order-details"><h2>جزئیات سفارش</h2>' +
+      (order.items || []).map(item => '<p><span>' + escape(S.product(item.id)?.name || 'محصول') + ' × ' + Number(item.qty).toLocaleString('fa-IR') + '</span><strong>' + (order.totalUsd == null ? money(item.price * item.qty) : S.usd((S.usdPrice(item.id, item.variant) || 0) * item.qty)) + '</strong></p>').join('') +
+      '<p><span>مبلغ کل</span><strong>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</strong></p>' +
+      '<p><span>گیرنده</span><strong>' + escape(details.recipient || '—') + '</strong></p>' +
+      '<p><span>مقصد</span><strong>' + escape(details.city || '—') + ' · ' + escape(details.address || '—') + '</strong></p>' +
+      '<p><span>زمان تحویل</span><strong>' + escape(details.date || '—') + ' · ' + escape(details.slot || '—') + '</strong></p>' +
+      '<p><span>پیام هدیه</span><strong>' + escape(details.message || '—') + '</strong></p></div>';
+  }
+  function paymentLabel(order) {
+    return {success:'پرداخت موفق',failed:'پرداخت ناموفق',pending:'در انتظار بررسی پرداخت',review:'پرداخت موفق، سفارش در حال بررسی'}[order.status || 'success'] || 'در حال بررسی';
   }
   function tracking() {
-    root.innerHTML =
-      '<h1>پیگیری سفارش آزمایشی</h1><p>سفارش‌های ثبت‌شده در همین مرورگر قابل پیگیری‌اند.</p><form class="n-form"><label>کد سفارش<input name="id" required placeholder="NM-…"></label><button>پیگیری</button></form><div id="tracking" aria-live="polite"></div>';
-    root.querySelector("form").onsubmit = (e) => {
-      e.preventDefault();
-      const id = new FormData(e.target).get("id").trim();
-      const order = state.orders.find((o) => o.id === id);
-      root.querySelector("#tracking").textContent = order
-        ? "سفارش " +
-          order.id +
-          " · پرداخت آزمایشی موفق · در انتظار آماده‌سازی آزمایشی"
-        : "کد سفارش در این مرورگر پیدا نشد.";
+    root.innerHTML = '<div class="ux-page"><h1>پیگیری سفارش</h1><p class="ux-hint">برای مشاهده سفارش آزمایشی، شماره سفارش و ایمیل خریدار را وارد کنید. اطلاعات این دمو در همین مرورگر ذخیره می‌شوند.</p>' +
+      '<form class="n-form ux-card"><label>شماره سفارش<input name="id" required placeholder="NM-…" dir="ltr"></label><label>ایمیل خریدار<input name="email" type="email" required dir="ltr"></label><button class="primary">مشاهده سفارش</button></form><div id="tracking" aria-live="polite"></div></div>';
+    root.querySelector('form').onsubmit = (event) => {
+      event.preventDefault();
+      const values = new FormData(event.target);
+      const order = state.orders.find(item => item.id === String(values.get('id')).trim() && String(item.details?.email || '').toLowerCase() === String(values.get('email')).trim().toLowerCase());
+      root.querySelector('#tracking').innerHTML = order
+        ? '<div class="ux-card"><h2>' + escape(paymentLabel(order)) + '</h2><p>وضعیت سفارش · ' + (order.status === 'failed' ? 'پرداخت نشده' : order.status === 'pending' ? 'در انتظار نتیجه پرداخت' : 'در انتظار آماده‌سازی آزمایشی') + '</p>' + orderDetails(order) + '</div>'
+        : '<p class="ux-alert" role="alert">اطلاعات واردشده قابل تأیید نیست. شماره سفارش و ایمیل را بررسی کنید.</p>';
     };
   }
   function result() {
-    const order = state.orders.find(
-      (o) => o.id === route.searchParams.get("id"),
-    );
-    root.innerHTML = order
-      ? '<h1>سفارش آزمایشی ثبت شد</h1><p>کد پیگیری <b dir="ltr">' +
-        order.id +
-        "</b></p><p>مبلغ " +
-        (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) +
-        "</p><p>این سفارش فقط در مرورگر شما ذخیره شده است.</p>" +
-        link("/track-order/", "پیگیری آزمایشی")
-      : "<h1>سفارش پیدا نشد</h1>" + link("/track-order/", "پیگیری سفارش");
+    const order = state.orders.find(item => item.id === route.searchParams.get('id'));
+    if (!order) { root.innerHTML = '<div class="ux-page"><h1>سفارش پیدا نشد</h1>' + link('/track-order/', 'پیگیری سفارش') + '</div>'; return; }
+    const status = order.status || 'success';
+    const messages = {
+      success: 'سفارش آزمایشی شما ثبت شد.',
+      failed: 'پرداخت آزمایشی انجام نشد. می‌توانید دوباره تلاش کنید.',
+      pending: 'نتیجه پرداخت آزمایشی هنوز مشخص نیست. ابتدا وضعیت همان پرداخت را بررسی کنید.',
+      review: 'پرداخت آزمایشی تأیید شد و سفارش در حال بررسی است.'
+    };
+    root.innerHTML = '<div class="ux-page ux-result"><span class="ux-status ' + escape(status) + '">' + escape(paymentLabel(order)) + '</span><h1>' + escape(messages[status] || messages.pending) + '</h1>' +
+      '<p>شماره سفارش <strong dir="ltr">' + escape(order.id) + '</strong></p>' + orderDetails(order) +
+      '<div class="ux-actions">' + (status === 'failed' ? '<button id="retry-payment" class="primary">تلاش دوباره</button>' : '') +
+      (status === 'pending' ? '<button id="check-payment" class="primary">بررسی وضعیت آزمایشی</button>' : '') +
+      link('/track-order/', 'پیگیری سفارش') + link('/flowers/', 'ادامه خرید') + '</div><p class="ux-hint">این سفارش و پرداخت نمایشی هستند و فقط در همین مرورگر ذخیره می‌شوند.</p></div>';
+    root.querySelector('#retry-payment')?.addEventListener('click', () => {
+      state.cart = structuredClone(order.items); state.checkout = { ...order.details, step: 3, retryOrderId: order.id };
+      S.save(); parent.openRoute('/checkout/');
+    });
+    root.querySelector('#check-payment')?.addEventListener('click', () => {
+      order.status = 'success';
+      if (state.pendingPayment === order.id) { delete state.pendingPayment; if (JSON.stringify(state.cart) === JSON.stringify(order.items)) { state.cart = []; state.checkout = {}; } }
+      S.save(); result();
+    });
   }
   const info = {
     "/account/": [
@@ -575,7 +716,7 @@
     ],
     "/delivery/": [
       "راهنمای ارسال",
-      "در این دمو، مقصد و بازه مشترک تحویل در مرحله اول انتخاب می‌شوند. هزینه نمایشی تهران ۱۵۰ هزار و سایر شهرهای نمونه ۳۰۰ هزار تومان است.",
+      "در این دمو، مقصد و بازه مشترک تحویل در مرحله اول انتخاب می‌شوند.",
     ],
     "/international/": [
       "سفارش از خارج کشور",
@@ -614,6 +755,8 @@
   else if (path === "/checkout/") checkout();
   else if (path === "/flowers/" || path === "/occasions/") collectionLanding();
   else if (path === "/account/") account();
+  else if (path.startsWith("/magazine/")) guidePage();
+  else if (path === "/delivery/" || path === "/international/") infoPage();
   else if (path === "/track-order/") tracking();
   else if (path === "/order-result/") result();
   else if (info[path])
@@ -627,9 +770,10 @@
   else listing();
   window.setTheme = (t) => {
     document.body.dataset.theme = t;
-    document.querySelectorAll(".n-card img,.n-line img").forEach((el) => {
+    document.querySelectorAll(".n-card img").forEach((el) => {
       const p = S.catalog.find((p) => p.name === el.alt);
       if (p) el.src = S.image(p.image);
     });
   };
 })();
+

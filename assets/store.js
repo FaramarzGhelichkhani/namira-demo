@@ -139,13 +139,8 @@ window.Shop = (() => {
       }
       return subtotal;
     },
-    shippingUsd: () => state.checkout.city ? 4 : null,
-    shipping: () =>
-      state.cart.length
-        ? state.checkout.city === "تهران"
-          ? 150000
-          : 300000
-        : 0,
+    shippingUsd: () => 0,
+    shipping: () => 0,
     money,
     image: productImage,
     productCard,
@@ -162,3 +157,4 @@ window.Shop.campaign = {
   image: "assets/f76301c34d04d7d4.jpg",
   alt: "دسته‌گل طبیعی با گل‌های صورتی",
 };
+

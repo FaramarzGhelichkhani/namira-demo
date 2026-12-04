@@ -63,6 +63,7 @@
         <a href="/delivery/">ارسال و تحویل</a>
         <a href="/international/">سفارش از خارج کشور</a>
         <a href="/track-order/">پیگیری سفارش آزمایشی</a>
+        <a href="/magazine/">راهنمای گل نامیرا</a>
         <a href="/payment-information/">اطلاعات پرداخت</a>
       </nav>
       <nav class="n-footer-group" aria-label="اطلاعات نامیرا">
@@ -162,6 +163,7 @@
     (e) => {
       const a = e.target.closest("a");
       const href = a?.getAttribute("href");
+      if (a?.getAttribute("aria-disabled") === "true") { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (href?.startsWith("/")) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -178,3 +180,4 @@
     });
   };
 })();
+
