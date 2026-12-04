@@ -331,6 +331,36 @@
       parent.openRoute("/order-result/?id=" + order.id);
     };
   }
+  function collectionLanding() {
+    const occasions = path === "/occasions/";
+    const entries = occasions ? [
+      ["/occasions/birthday/", "تولد", "BIRTHDAY", "birthday"],
+      ["/occasions/love/", "عاشقانه و سالگرد", "LOVE & ANNIVERSARY", "love"],
+      ["/occasions/funeral/", "مراسم ختم", "IN REMEMBRANCE", "sympathy"],
+      ["/occasions/mothers-day/", "روز مادر", "MOTHER’S DAY", "mother"]
+    ] : [
+      ["/flowers/bouquets/", "دسته‌گل", "BOUQUETS", "bouquet"],
+      ["/flowers/flower-boxes/", "باکس گل", "FLOWER BOXES", "box"],
+      ["/preserved-flowers/", "گل نامیرا", "PRESERVED FLOWERS", "preserved"],
+      ["/flowers/vases/", "گل و گلدان", "FLOWERS & VASES", "vase"],
+      ["/gifts/cakes/", "کیک", "CAKES", "cakes"],
+      ["/gifts/chocolates/", "شکلات", "CHOCOLATES", "chocolates"],
+      ["/collections/luxury/", "گل لوکس", "SIGNATURE COLLECTION", "vase"]
+    ];
+    const imagePath = (image) => ["cakes", "chocolates"].includes(image)
+      ? "assets/campaigns/" + image + ".webp"
+      : "assets/campaigns/editorial-" + image + ".webp";
+    root.classList.add("collection-landing");
+    root.innerHTML = '<header class="collection-landing-heading"><div><a href="/">خانه</a><h1>' +
+      (occasions ? "مناسبت‌ها" : "محصولات") + '</h1></div><span lang="en" dir="ltr">' +
+      (occasions ? "MOMENTS TO CELEBRATE" : "THE COLLECTIONS") + '</span></header>' +
+      '<div class="collection-landing-grid">' + entries.map(([url, name, english, image], index) =>
+        '<a class="collection-landing-tile" href="' + url + '" aria-label="مشاهده ' + name + '">' +
+        '<img src="' + imagePath(image) + '" alt="" ' + (index < 2 ? 'fetchpriority="high"' : 'loading="lazy"') +
+        ' decoding="async"><span class="collection-tile-en" lang="en" dir="ltr">' + english +
+        '</span><strong>' + name + '</strong></a>').join("") + '</div>' +
+        (occasions ? "" : '<p class="collection-all"><a href="/products/">مشاهده همه محصولات ←</a></p>');
+  }
   function listing() {
     const routes = {
       "/products/": { title: "همه محصولات" },
@@ -582,6 +612,7 @@
   };
   if (path === "/cart/") cart();
   else if (path === "/checkout/") checkout();
+  else if (path === "/flowers/" || path === "/occasions/") collectionLanding();
   else if (path === "/account/") account();
   else if (path === "/track-order/") tracking();
   else if (path === "/order-result/") result();

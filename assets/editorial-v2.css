@@ -346,3 +346,19 @@ body[data-palette] .n-header .n-menu[aria-expanded="true"]::before {background:l
  .review-form .review-item strong {grid-column:2}
  .review-form .review-data div {grid-template-columns:80px minmax(0,1fr)}
 }
+
+.collection-landing {max-width:1080px!important;width:calc(100% - 40px);margin:0 auto;padding:36px 0 80px!important}
+.collection-landing-heading {display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+.collection-landing-heading h1 {font-weight:400;font-size:clamp(22px,3vw,32px);margin:12px 0 0}
+.collection-landing-heading a {color:var(--muted);font-size:12px;text-decoration:none}
+.collection-landing-heading>span {font:11px Georgia,serif;letter-spacing:.13em;color:var(--muted)}
+.collection-landing-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.collection-landing-tile {position:relative;display:block;aspect-ratio:1.05;overflow:hidden;color:#fff;text-decoration:none;background:#44352d;isolation:isolate}
+.collection-landing-tile img {position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-2}
+.collection-landing-tile:after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#180e09c9,transparent 58%),linear-gradient(180deg,#180e0955,transparent 30%)}
+.collection-landing-tile strong {position:absolute;bottom:22px;right:22px;color:#fff;font-size:clamp(21px,2.4vw,32px);font-weight:400}
+.collection-tile-en {position:absolute;top:20px;left:20px;font:11px Georgia,serif;letter-spacing:.14em;color:#fff}
+.collection-landing-tile:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.collection-all {margin-top:32px;text-align:center}.collection-all a {color:var(--ink);border-bottom:1px solid var(--accent);padding-bottom:8px;text-decoration:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {.collection-landing-tile img {transition:transform .6s}.collection-landing-tile:hover img {transform:scale(1.035)}}
+@media(max-width:767px){.collection-landing {padding-top:20px!important}.collection-landing-grid {gap:10px}.collection-landing-tile {aspect-ratio:.83}.collection-landing-tile strong {right:12px;bottom:12px;font-size:18px}.collection-tile-en {top:12px;left:12px;font-size:8px}.collection-landing-heading>span {font-size:8px}}

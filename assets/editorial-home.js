@@ -7,13 +7,13 @@
   hero.remove();
 
   const campaigns = {
-    '/flowers/bouquets/': ['bouquets', 'دسته‌گل', 'A GARDEN, GATHERED', 'تکه‌ای از باغ، برای تو', 'دسته‌گلی از شیپوری سفید، رز هلویی و آنتوریوم زرشکی روی صندلی چوبی'],
-    '/flowers/flower-boxes/': ['boxes', 'باکس گل', 'FLOWERS IN A BOX', 'یک قاب از زیبایی', 'باکس مخملی گل با رزهای صورتی و گل‌های زرشکی بر پایه سنگی'],
-    '/preserved-flowers/': ['preserved', 'گل نامیرا', 'BEAUTY THAT STAYS', 'زیبایی، ماندگار می‌شود', 'باکس گل رز قرمز نامیرا با روبان زرشکی در نور آفتاب'],
+    '/flowers/bouquets/': ['editorial-bouquet', 'دسته‌گل', 'A GARDEN, GATHERED', 'تکه‌ای از باغ، برای تو', 'مدل در کنار دسته‌گلی هنری از گل‌های رنگارنگ'],
+    '/flowers/flower-boxes/': ['editorial-box', 'باکس گل', 'FLOWERS IN A BOX', 'یک قاب از زیبایی', 'مدل کنار باکس رز قرمز'],
+    '/preserved-flowers/': ['editorial-preserved', 'گل نامیرا', 'BEAUTY THAT STAYS', 'زیبایی، ماندگار می‌شود', 'مدل با باکس رز نامیرا'],
     '/gifts/cakes/': ['cakes', 'کیک', 'A SWEET OCCASION', 'به شیرینیِ با هم بودن', 'کیک شکلاتی با میوه‌های قرمز بر پایه نقره‌ای و پارچه زرشکی'],
     '/gifts/chocolates/': ['chocolates', 'شکلات', 'LITTLE INDULGENCES', 'جزئیات کوچکِ دوست‌داشتن', 'جعبه باز شکلات‌های دست‌ساز و روبان طلایی بر پارچه برنزی'],
-    '/collections/luxury/': ['luxury', 'گل لوکس', 'THE SIGNATURE COLLECTION', 'گل‌آرایی، در قامت یک اثر', 'چیدمان مجسمه‌گون شاخه‌ها، شیپوری و آنتوریوم در گلدان سرامیکی'],
-    '/flowers/vases/': ['luxury', 'گل و گلدان', 'OBJECTS & BLOOMS', 'طبیعت، در خانهٔ شما', 'گلدان سرامیکی با ترکیب هنری گل‌ها و شاخه‌های طبیعی']
+    '/collections/luxury/': ['editorial-vase', 'گل لوکس', 'THE SIGNATURE COLLECTION', 'گل‌آرایی، در قامت یک اثر', 'مدل کنار گلدان مجسمه‌گون گل'],
+    '/flowers/vases/': ['editorial-vase', 'گل و گلدان', 'OBJECTS & BLOOMS', 'طبیعت، در خانهٔ شما', 'مدل کنار گلدان گل‌آرایی شده']
   };
 
   const types = document.querySelector('#types');
@@ -56,10 +56,10 @@
   occasionSection.querySelector('.heading h2').insertAdjacentHTML('afterend', '<span class="section-english" lang="en" dir="ltr">MOMENTS TO CELEBRATE</span>');
   occasionSection.querySelector('.twocol').className = 'occasion-gallery';
   occasionSection.querySelector('.occasion-gallery').innerHTML = `
-    <a href="/occasions/birthday/" aria-label="هدیه تولد"><img src="assets/campaigns/cakes.webp" alt="کیک شکلاتی و گل برای جشن تولد" loading="lazy" width="1536" height="1024"><strong>تولد</strong></a>
-    <a href="/occasions/love/" aria-label="هدیه عاشقانه و سالگرد"><img src="assets/campaigns/bouquets.webp" alt="دسته گل هنری برای مناسبت عاشقانه و سالگرد" loading="lazy" width="1536" height="1024"><strong>عاشقانه و سالگرد</strong></a>
-    <a href="/occasions/funeral/" aria-label="گل و هدیه برای مراسم ختم"><img src="assets/campaigns/preserved.webp" alt="گل‌آرایی زرشکی و آرام برای مراسم ختم" loading="lazy" width="1536" height="1024"><strong>مراسم ختم</strong></a>
-    <a href="/occasions/mothers-day/" aria-label="هدیه روز مادر"><img src="assets/campaigns/luxury.webp" alt="گل‌آرایی هدیه برای روز مادر" loading="lazy" width="1536" height="1024"><strong>روز مادر</strong></a>`;
+    <a href="/occasions/birthday/" aria-label="هدیه تولد"><img src="assets/campaigns/editorial-birthday.webp" alt="مدل با دسته گل برای جشن تولد" loading="lazy" width="1536" height="1024"><strong>تولد</strong></a>
+    <a href="/occasions/love/" aria-label="هدیه عاشقانه و سالگرد"><img src="assets/campaigns/editorial-love.webp" alt="مدل با دسته رز قرمز" loading="lazy" width="1536" height="1024"><strong>عاشقانه و سالگرد</strong></a>
+    <a href="/occasions/funeral/" aria-label="گل و هدیه برای مراسم ختم"><img src="assets/campaigns/editorial-sympathy.webp" alt="گل‌آرایی سفید برای مراسم ختم" loading="lazy" width="1536" height="1024"><strong>مراسم ختم</strong></a>
+    <a href="/occasions/mothers-day/" aria-label="هدیه روز مادر"><img src="assets/campaigns/editorial-mother.webp" alt="دسته گل هدیه برای روز مادر" loading="lazy" width="1536" height="1024"><strong>روز مادر</strong></a>`;
   for (let section = occasionSection.nextElementSibling; section; section = section.nextElementSibling) {
     section.classList.add('editorial-trimmed');
     section.setAttribute('aria-hidden', 'true');

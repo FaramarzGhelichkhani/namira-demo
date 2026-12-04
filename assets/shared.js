@@ -4,7 +4,7 @@
   const header = document.createElement("header");
   header.className = "n-header";
   header.innerHTML =
-    '<div class="n-top"><a class="n-brand" href="/" aria-label="نامیرا، صفحه اصلی">' + logoMark + '<span class="n-brand-type">نامیرا<small lang="en" dir="ltr">NAMIRA</small></span></a><button class="n-menu" aria-expanded="false" aria-controls="store-nav">منو</button><form class="n-search" role="search"><input name="q" aria-label="جست‌وجوی محصول" placeholder="جست‌وجوی گل و هدیه"><button type="submit" class="n-search-submit" aria-label="جست‌وجو" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form><a href="/account/" class="n-account" aria-label="حساب کاربری"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="10" r="5"/><path d="M6 27c0-6 4-9 10-9s10 3 10 9"/></svg></a><a href="/cart/" class="n-cart" aria-label="سبد خرید"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 6h3l3 15h14l4-11H9M12 26a1.5 1.5 0 1 0 0 .1M23 26a1.5 1.5 0 1 0 0 .1"/></svg><span class="n-cart-count" aria-live="polite"></span></a></div><nav class="n-nav" id="store-nav" aria-label="فروشگاه"><a href="/flowers/">گل‌ها</a><a href="/preserved-flowers/">گل نامیرا</a><a href="/occasions/">مناسبت‌ها</a><a href="/gifts/">هدایا</a><a href="/collections/luxury/">کالکشن لوکس</a><a href="/international/">سفارش از خارج</a></nav>';
+    '<div class="n-top"><a class="n-brand" href="/" aria-label="نامیرا، صفحه اصلی">' + logoMark + '<span class="n-brand-type">نامیرا<small lang="en" dir="ltr">NAMIRA</small></span></a><button class="n-menu" aria-expanded="false" aria-controls="store-nav">منو</button><form class="n-search" role="search"><input name="q" aria-label="جست‌وجوی محصول" placeholder="جست‌وجوی گل و هدیه"><button type="submit" class="n-search-submit" aria-label="جست‌وجو" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form><a href="/account/" class="n-account" aria-label="حساب کاربری"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="10" r="5"/><path d="M6 27c0-6 4-9 10-9s10 3 10 9"/></svg></a><a href="/cart/" class="n-cart" aria-label="سبد خرید"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M4 6h3l3 15h14l4-11H9M12 26a1.5 1.5 0 1 0 0 .1M23 26a1.5 1.5 0 1 0 0 .1"/></svg><span class="n-cart-count" aria-live="polite"></span></a></div><nav class="n-nav" id="store-nav" aria-label="فروشگاه"><a href="/flowers/">محصولات</a><a href="/preserved-flowers/">گل نامیرا</a><a href="/occasions/">مناسبت‌ها</a><a href="/gifts/">هدایا</a><a href="/collections/luxury/">کالکشن لوکس</a><a href="/international/">سفارش از خارج</a></nav>';
   const old = document.querySelector(".head,.sitehead");
   if (old) {
     old.hidden = true;
@@ -53,7 +53,7 @@
       </section>
       <nav class="n-footer-group" aria-label="دسته‌بندی محصولات">
         <h2>فروشگاه</h2>
-        <a href="/flowers/">گل‌ها</a>
+        <a href="/flowers/">محصولات</a>
         <a href="/preserved-flowers/">گل نامیرا</a>
         <a href="/gifts/">کیک و شکلات</a>
         <a href="/occasions/">خرید بر اساس مناسبت</a>
@@ -111,7 +111,7 @@
       <button type="button" class="n-drawer-close" aria-label="بستن منو">×</button>
     </div>
     <nav aria-label="منوی موبایل">
-      <a href="/flowers/">گل‌ها</a>
+      <a href="/flowers/">محصولات</a>
       <a href="/preserved-flowers/">گل نامیرا</a>
       <a href="/occasions/">مناسبت‌ها</a>
       <a href="/gifts/">هدایا</a>
