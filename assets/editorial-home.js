@@ -1,6 +1,38 @@
 (() => {
   document.body.classList.add('editorial-v2');
   document.title = 'نامیرا | بوتیک گل و هدیه';
+  // A scrollable cinematic opening sits before the store header.
+  const storeHeader = document.querySelector('.n-header');
+  if (storeHeader) {
+    const opening = document.createElement('section');
+    opening.className = 'namira-film';
+    opening.setAttribute('aria-label', 'ورودی نامیرا');
+    opening.innerHTML = `
+      <video class="namira-film__video" muted playsinline preload="metadata" poster="assets/entry-flower.webp" aria-hidden="true">
+        <source src="assets/entry-flower.mp4" type="video/mp4">
+      </video>
+      <div class="namira-film__veil" aria-hidden="true"></div>
+      <div class="namira-film__content">
+        <div class="namira-film__brand" lang="en" dir="ltr">NAMIRA</div>
+        <div class="namira-film__name">نامیرا</div>
+      </div>
+      <button class="namira-film__continue" type="button">کشف مجموعه‌ها <span aria-hidden="true">↓</span></button>`;
+    const banner = document.querySelector('.n-demo');
+    (banner || storeHeader).before(opening);
+    const video = opening.querySelector('video');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!reducedMotion.matches) {
+      video.play().catch(() => {});
+    }
+    reducedMotion.addEventListener('change', event => {
+      if (event.matches) video.pause();
+      else if (!video.ended) video.play().catch(() => {});
+    });
+    opening.querySelector('button').addEventListener('click', () => {
+      storeHeader.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+    });
+  }
+
 
   const hero = document.querySelector('main .hero');
   hero.className = 'editorial-opening';
