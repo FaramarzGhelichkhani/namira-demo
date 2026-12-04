@@ -42,8 +42,14 @@
       return;
     }
     const subtotalUsd = S.subtotalUsd();
+    if (subtotalUsd === null && state.checkout.currency === "USD") state.checkout.currency = "IRR";
+    const useUsd = state.checkout.currency === "USD";
+    const itemMoney = (item) => useUsd ? S.usdPrice(item.id,item.variant) : item.price;
+    const format = useUsd ? S.usd : money;
     root.innerHTML =
-      '<h1>سبد خرید</h1><div class="n-layout"><div>' +
+      '<h1>سبد خرید</h1><fieldset class="cart-currency"><legend>ارز سفارش</legend>' +
+      '<button data-currency="IRR" aria-pressed="' + !useUsd + '">تومان</button>' +
+      '<button data-currency="USD" aria-pressed="' + useUsd + '" ' + (subtotalUsd === null ? 'disabled' : '') + '>دلار $</button></fieldset><div class="cart-content"><div>' +
       state.cart
         .map((x, i) => {
           const p = S.product(x.id);
@@ -55,7 +61,7 @@
             '"><div><h2>' +
             link("/product/" + p.slug + "/", p.name) +
             "</h2><p>" +
-            money(x.price) +
+            format(itemMoney(x)) +
             "</p>" +
             (x.id === "rose"
               ? '<select aria-label="اندازه باکس" data-variant="' +
@@ -74,15 +80,13 @@
             x.qty +
             '"></label><button data-remove="' +
             i +
-            '">حذف</button><b>' +
-            money(x.price * x.qty) +
+            '" aria-label="حذف محصول" class="cart-remove">×</button><b>' +
+            format(itemMoney(x) * x.qty) +
             "</b></article>"
           );
         })
         .join("") +
-      '<label class="n-form">پیام هدیه<textarea id="gift" maxlength="400" placeholder="یک پیام آزمایشی بنویسید">' +
-      escape(state.checkout.message) +
-      '</textarea></label><h2>همراه هدیه</h2><div class="n-tools">' +
+      '<h2>همراه هدیه</h2><div class="n-tools">' +
       S.catalog
         .filter((x) => ["cake", "choc"].includes(x.id))
         .map(
@@ -96,15 +100,10 @@
             "</button>",
         )
         .join("") +
-      "</div></div><aside>" +
-      summary() +
-      (subtotalUsd === null
-        ? "<p>قیمت دلاری برای برخی اقلام اعلام نشده است.</p>"
-        : "<p>جمع دلاری کالاها، بدون ارسال: <strong>" + S.usd(subtotalUsd) +
-          "</strong>. ارز پرداخت را در مرحلهٔ مرور سفارش انتخاب کنید.</p>") +
-      "<p>" +
-      link("/checkout/", "ادامه ثبت سفارش ←") +
-      "</p></aside></div>";
+      '</div></div><a class="cart-continue primary" href="/checkout/">ادامه ثبت سفارش <span aria-hidden="true">←</span></a></div>';
+    root.querySelectorAll('[data-currency]').forEach(button => {
+      button.onclick = () => { state.checkout.currency = button.dataset.currency; S.save(); cart(); };
+    });
     root.querySelectorAll("[data-qty]").forEach(
       (el) =>
         (el.onchange = () => {
@@ -151,10 +150,7 @@
           cart();
         }),
     );
-    root.querySelector("#gift").oninput = (e) => {
-      state.checkout.message = e.target.value;
-      S.save();
-    };
+
   }
   let step = Math.min(3, Math.max(1, Number(state.checkout.step) || 1));
   function field(name, label, value = "", type = "text", required = true) {
@@ -187,7 +183,7 @@
       c.currency = "IRR";
       S.save();
     }
-    const usesUsd = () => step === 3 && c.currency === "USD";
+    const usesUsd = () => c.currency === "USD";
     let body = "";
     if (step === 1) {
       const dates = Array.from({ length: 7 }, (_, i) => {
@@ -276,14 +272,12 @@
               "</p>",
           )
           .join("") +
-        '<label>ارز<select name="currency"><option value="IRR">تومان</option><option value="USD" ' +
-        (usdAvailable ? (usesUsd() ? "selected" : "") : "disabled") +
-        '>دلار آزمایشی</option></select></label>' +
+        '<p><a href="/cart/">ویرایش ارز در سبد خرید</a></p>' +
         (usdAvailable ? "" : "<p>مبلغ نهایی دلاری در حال حاضر قابل اعلام نیست. تومان را انتخاب کنید یا اطلاعات تحویل و اقلام سفارش را بررسی کنید.</p>") +
         "<p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p>";
     }
     root.innerHTML =
-      '<h1>تکمیل سفارش</h1><div class="n-step">' +
+      '<h1>تکمیل سفارش</h1><div id="order-summary">' + summary(usesUsd()) + '</div><div class="n-step">' +
       ["۱. تحویل", "۲. اطلاعات", "۳. مرور و پرداخت"]
         .map(
           (x, i) =>
@@ -302,14 +296,12 @@
         : "") +
       '<button class="primary">' +
       (step === 3 ? "پرداخت آزمایشی" : "ادامه") +
-      "</button></div></form><aside>" +
-      summary(usesUsd()) +
-      "</aside></div>";
+      "</button></div></form></div>";
     const form = root.querySelector("form");
     const updateAmounts = () => {
       Object.assign(c, Object.fromEntries(new FormData(form)));
       S.save();
-      root.querySelector("aside").innerHTML = summary(usesUsd());
+      root.querySelector("#order-summary").innerHTML = summary(usesUsd());
       form.querySelectorAll("[data-checkout-amount]").forEach((amount, i) => {
         const item = state.cart[i];
         amount.textContent = usesUsd()

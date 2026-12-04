@@ -106,7 +106,7 @@ window.Shop = (() => {
       <img src="assets/gallery/${p.id}-full.webp" alt="${escape(p.name)}" loading="lazy">
       <div class="catalog-copy"><${heading}>${escape(p.name)}</${heading}><small lang="en" dir="ltr">${escape(p.english)}</small>
       <div class="catalog-prices"><strong>${money(p.price)}</strong><bdi dir="ltr">$${usd}</bdi></div>
-      <span class="catalog-order">سفارش محصول</span></div></a></article>`;
+      </div></a></article>`;
   };
   return {
     state,
