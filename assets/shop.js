@@ -648,18 +648,40 @@
     }
     showPhone();
   }
-  function account() {
+  function account(saved = false) {
     if (!state.demoAuth?.phone) { parent.openRoute('/login/'); return; }
     const phone = state.demoAuth.phone;
     const orders = [...state.orders].filter(order => order.accountPhone === phone).reverse();
     const profile = state.demoProfiles?.[phone] || {};
-    root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><p>شماره همراه <b dir="ltr">' + escape(phone) + '</b></p><button id="logout" type="button">خروج از حساب</button></header>' +
+    const fields = [
+      { key: 'name', label: 'نام', type: 'text', autocomplete: 'name' },
+      { key: 'email', label: 'ایمیل', type: 'email', autocomplete: 'email' },
+      { key: 'address', label: 'آدرس', type: 'text', autocomplete: 'street-address' }
+    ];
+    const hasProfile = fields.some(({ key }) => (profile[key] || '').trim());
+    const profileCard = ({ label, value, dir = 'auto' }) =>
+      '<div class="profile-tile"><dt>' + label + '</dt><dd dir="' + dir + '">' + escape(value || 'ثبت نشده') + '</dd></div>';
+    root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><button id="logout" type="button">خروج از حساب</button></header>' +
       '<p class="ux-hint">ورود، حساب و سفارش‌ها در این نسخه آزمایشی هستند.</p>' +
+      '<section class="account-profile" aria-labelledby="profile-title"><h2 id="profile-title">اطلاعات حساب</h2><dl class="profile-tiles">' +
+      profileCard({label:'شماره همراه', value:phone, dir:'ltr'}) +
+      fields.map(({ key, label }) => profileCard({label, value:profile[key]})).join('') +
+      '</dl><details class="profile-editor"><summary>' + (hasProfile ? 'ویرایش اطلاعات' : 'تکمیل اطلاعات') + '</summary><form id="profile-form" class="n-form">' +
+      fields.map(({ key, label, type, autocomplete }) => '<label>' + label + '<input name="' + key + '" type="' + type + '" autocomplete="' + autocomplete + '" dir="' + (key === 'email' ? 'ltr' : 'auto') + '" value="' + escape(profile[key] || '') + '"></label>').join('') +
+      '<button class="primary">ذخیره اطلاعات</button></form></details><p class="profile-status" role="status">' + (saved ? 'اطلاعات حساب ذخیره شد.' : '') + '</p></section>' +
       '<div class="account-grid"><section class="account-card"><h2>سفارش‌های من</h2>' +
       (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString('fa-IR')) + '</p><a href="/order-result/?id=' + encodeURIComponent(order.id) + '">جزئیات سفارش</a></div><div><span>' + escape(paymentLabel(order)) + '</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join('') : '<p>هنوز سفارشی در این حساب ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
-      '</section><aside class="account-card"><h2>اطلاعات حساب</h2><form id="profile-form" class="n-form"><label>نام<input name="name" value="' + escape(profile.name || '') + '"></label><label>ایمیل<input type="email" name="email" value="' + escape(profile.email || '') + '" dir="ltr"></label><label>آدرس<input name="address" value="' + escape(profile.address || '') + '"></label><button class="primary">ذخیره اطلاعات</button><p id="profile-feedback" role="status"></p></form><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
+      '</section><aside class="account-card"><h2>پیگیری سفارش</h2><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
     root.querySelector('#logout').onclick = () => { delete state.demoAuth; S.save(); parent.openRoute('/login/'); };
-    root.querySelector('#profile-form').onsubmit = event => { event.preventDefault(); state.demoProfiles ||= {}; state.demoProfiles[phone] = Object.fromEntries(new FormData(event.target)); S.save(); root.querySelector('#profile-feedback').textContent = 'اطلاعات نمونه ذخیره شد.'; };
+    root.querySelector('#profile-form').onsubmit = event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      state.demoProfiles ||= {};
+      state.demoProfiles[phone] = Object.fromEntries(fields.map(({ key }) => [key, data.get(key).trim()]));
+      S.save();
+      account(true);
+      root.querySelector('.profile-editor summary').focus();
+    };
   }
   function guidePage() {
     const articles = [

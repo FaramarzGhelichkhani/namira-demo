@@ -478,3 +478,23 @@ body.editorial-v2 .namira-film__content {align-self:end;margin-bottom:clamp(100p
 body.editorial-v2 .namira-film__name {color:#fff9ef;margin:8px 0 0;font:400 clamp(16px,2vw,22px)/1.8 Tahoma,sans-serif}
 body.editorial-v2 .editorial-collections {scroll-margin-top:calc(var(--intro-header-height) + 12px)}
 @media(prefers-reduced-motion:reduce){body[data-palette] .n-header{transition:none}}
+
+.account-profile { margin-block: 2rem; }
+.profile-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.profile-tile {
+  padding: 1rem 1.15rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-block-start: 2px solid var(--accent);
+  border-radius: .65rem;
+}
+.profile-tile dt { color: var(--muted); font-size: .85rem; }
+.profile-tile dd { margin: .4rem 0 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.profile-editor summary { color: var(--accent); cursor: pointer; width: fit-content; }
+.profile-editor form { margin-block-start: 1rem; max-width: 32rem; }
+.profile-status:empty { display: none; }
