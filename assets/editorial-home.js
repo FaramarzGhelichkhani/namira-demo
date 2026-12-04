@@ -9,7 +9,6 @@
     opening.setAttribute('aria-label', 'ورودی نامیرا');
     opening.innerHTML = `
       <video class="namira-film__video" muted loop playsinline preload="none" aria-hidden="true"></video>
-      <div class="namira-film__veil" aria-hidden="true"></div>
       <div class="namira-film__content">
         <div class="namira-film__brand" lang="en" dir="ltr">NAMIRA</div>
         <h1 class="namira-film__name">بوتیک گل و هدیهٔ نامیرا</h1>
@@ -46,7 +45,8 @@
     }).observe(opening);
     document.addEventListener('visibilitychange', updatePlayback);
     reducedMotion.addEventListener('change', updatePlayback);
-    const updateGlass = () => storeHeader.classList.toggle('over-film', window.scrollY < 12);
+    const updateGlass = () => storeHeader.classList.toggle('over-film', opening.getBoundingClientRect().bottom > storeHeader.getBoundingClientRect().top + 1);
+    new ResizeObserver(updateGlass).observe(opening);
     updateGlass();
     window.addEventListener('scroll', updateGlass, {passive:true});
     opening.querySelector('button').addEventListener('click', () => {

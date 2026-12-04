@@ -438,9 +438,8 @@ body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy {left:24px;
 }
 
 /* Scrollable, full-screen opening before the storefront. */
-body.editorial-v2 .namira-film {position:relative;width:100%;height:100vh;height:100svh;min-height:440px;overflow:hidden;background:#1a1011;display:grid;place-items:center;isolation:isolate;color:#fff}
+body.editorial-v2 .namira-film {position:relative;width:100%;height:100vh;height:100svh;min-height:440px;overflow:hidden;background:transparent;display:grid;place-items:center;isolation:isolate;color:#fff}
 .namira-film__video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
-.namira-film__veil {position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(18,8,11,.38),rgba(18,8,11,.16) 52%,rgba(18,8,11,.7));pointer-events:none}
 .namira-film__content {text-align:center;text-shadow:0 2px 18px #000b}
 .namira-film__brand {font:400 clamp(44px,9vw,100px)/1.1 Georgia,serif;letter-spacing:.18em;padding-inline-start:.18em}
 .namira-film__name {font:400 clamp(18px,2.4vw,25px)/1.8 Tahoma,sans-serif;margin-top:8px}
@@ -448,10 +447,7 @@ body.editorial-v2 .namira-film__continue {position:absolute;bottom:clamp(28px,6v
 .namira-film__continue span {display:inline-block;margin-inline-start:10px;font-size:20px}
 .namira-film__continue:focus-visible {outline:2px solid #fff;outline-offset:5px}
 @media (max-width:767px){.namira-film__video {object-position:center}.namira-film__brand {font-size:clamp(42px,11vw,62px)}}
-@media (orientation:portrait){
-  body.editorial-v2 .namira-film {background:#23281f}
-  .namira-film__video {object-fit:contain}
-}
+
 
 
 /* Autumn paper, rain-dark foliage and the warm red of wet garden roses. */
@@ -469,11 +465,11 @@ body:is(.editorial-v2,.storefront,.pdp)[data-palette] .n-header {
 }
 body.editorial-v2 .n-header {margin-bottom:calc(-1 * var(--intro-header-height));}
 body.editorial-v2[data-palette] .n-header.over-film {
-  background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;
+  background:transparent; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-color:transparent; transition:none; text-shadow:0 1px 3px #0009;
   --footink:#fff9ef; color:var(--footink);
 }
 body.editorial-v2 .namira-film {min-height:0}
-.namira-film__veil {background:linear-gradient(180deg,#131913be 0%,transparent 33%,transparent 50%,#1d1915ae 100%)}
 body.editorial-v2 .namira-film__content {align-self:end;margin-bottom:clamp(100px,17vh,155px)}
 body.editorial-v2 .namira-film__name {color:#fff9ef;margin:8px 0 0;font:400 clamp(16px,2vw,22px)/1.8 Tahoma,sans-serif}
 body.editorial-v2 .editorial-collections {scroll-margin-top:calc(var(--intro-header-height) + 12px)}
