@@ -410,3 +410,29 @@ body[data-palette] .n-header .n-menu[aria-expanded="true"]::before {background:l
 body.editorial-v2 .editorial-campaign:nth-child(-n+2) {aspect-ratio:16/9}
 body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy {left:24px;right:auto;text-align:left}
 @media(max-width:767px){body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy{left:12px;right:auto}}
+
+/* Mobile header and expandable search */
+.n-search-toggle {display:none}
+@media (max-width:767px) {
+  .n-top {
+    grid-template-columns:repeat(5,40px) minmax(0,1fr);
+    grid-template-areas:"menu toggle account cart contact brand" "search search search search search search";
+    gap:8px 4px;
+  }
+  .n-menu {grid-area:menu}
+  .n-search-toggle {grid-area:toggle;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--footink)}
+  .n-search-toggle svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+  .n-top .n-menu,.n-top .n-account,.n-top .n-cart,.n-top .n-contact {width:40px;height:40px}
+  .n-top .n-account {grid-area:account}
+  .n-top .n-cart {grid-area:cart}
+  .n-top .n-contact {grid-area:contact}
+  .n-top .n-brand {grid-area:brand;justify-self:end;min-width:0;gap:4px}
+  .n-top .n-brand .n-logo-mark {width:30px;height:30px;flex:none}
+  .n-top .n-brand .n-brand-type {font-size:18px}
+  .n-top .n-brand .n-brand-type small {display:none}
+  .n-top .n-search {grid-area:search;display:none;margin:0;width:100%}
+  .n-header.search-open .n-top .n-search {display:flex}
+}
+@media (max-width:380px) {
+  .n-top .n-brand .n-brand-type {display:none}
+}
