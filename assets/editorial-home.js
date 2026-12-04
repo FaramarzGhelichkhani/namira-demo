@@ -8,10 +8,7 @@
     opening.className = 'namira-film';
     opening.setAttribute('aria-label', 'ورودی نامیرا');
     opening.innerHTML = `
-      <video class="namira-film__video" muted playsinline preload="none" poster="assets/autumn-rain.webp" aria-hidden="true">
-        <source media="(orientation: portrait)" src="assets/autumn-rain-portrait.mp4" type="video/mp4">
-        <source src="assets/autumn-rain.mp4" type="video/mp4">
-      </video>
+      <video class="namira-film__video" muted loop playsinline preload="none" aria-hidden="true"></video>
       <div class="namira-film__veil" aria-hidden="true"></div>
       <div class="namira-film__content">
         <div class="namira-film__brand" lang="en" dir="ltr">NAMIRA</div>
@@ -26,11 +23,28 @@
     new ResizeObserver(measureHeader).observe(storeHeader);
     const video = opening.querySelector('video');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const portrait = window.matchMedia('(orientation: portrait)');
+    let filmVisible = false;
     const updatePlayback = () => {
-      if (reducedMotion.matches || navigator.connection?.saveData) video.pause();
-      else if (!video.ended) video.play().catch(() => {});
+      if (!filmVisible || document.hidden || reducedMotion.matches || navigator.connection?.saveData) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
     };
-    updatePlayback();
+    const selectFilm = () => {
+      const file = portrait.matches ? 'garden-after-rain-portrait' : 'garden-after-rain';
+      video.poster = 'assets/' + file + '.webp';
+      video.src = 'assets/' + file + '.mp4';
+      updatePlayback();
+    };
+    selectFilm();
+    portrait.addEventListener('change', selectFilm);
+    new IntersectionObserver(([entry]) => {
+      filmVisible = entry.isIntersecting;
+      updatePlayback();
+    }).observe(opening);
+    document.addEventListener('visibilitychange', updatePlayback);
     reducedMotion.addEventListener('change', updatePlayback);
     const updateGlass = () => storeHeader.classList.toggle('over-film', window.scrollY < 12);
     updateGlass();

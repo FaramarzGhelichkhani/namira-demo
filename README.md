@@ -57,3 +57,10 @@ or JavaScript errors. Reduced-motion preference was checked.
 These checks exercise the mock demo. Payment, delivery and backend services
 are simulated. USD uses the fixed sample product prices from the UX design
 document. Demo destinations use its sample USD delivery fee of $4.
+
+## Opening film
+
+The two ten-second edits use live-action footage from Pexels. The portrait edition uses vertical originals to preserve the framing on phones.
+
+- Landscape shots: [garden roses](https://www.pexels.com/video/32171992/), [flower shop window](https://www.pexels.com/video/6764517/), [woman with roses](https://www.pexels.com/video/6637356/).
+- Portrait shots: [dew-covered roses](https://www.pexels.com/video/7814662/), [flower market](https://www.pexels.com/video/27461781/), [woman with roses](https://www.pexels.com/video/5909012/).

@@ -448,7 +448,11 @@ body.editorial-v2 .namira-film__continue {position:absolute;bottom:clamp(28px,6v
 .namira-film__continue span {display:inline-block;margin-inline-start:10px;font-size:20px}
 .namira-film__continue:focus-visible {outline:2px solid #fff;outline-offset:5px}
 @media (max-width:767px){.namira-film__video {object-position:center}.namira-film__brand {font-size:clamp(42px,11vw,62px)}}
-@media (prefers-reduced-motion:reduce){.namira-film__video {visibility:hidden}body.editorial-v2 .namira-film {background:#1a1011 url('autumn-rain.webp') center / cover no-repeat}}
+@media (orientation:portrait){
+  body.editorial-v2 .namira-film {background:#23281f}
+  .namira-film__video {object-fit:contain}
+}
+
 
 /* Autumn paper, rain-dark foliage and the warm red of wet garden roses. */
 body[data-theme][data-palette="autumn"] {
