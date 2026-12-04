@@ -63,7 +63,7 @@
 
   const campaigns = {
     '/flowers/bouquets/': ['home-bouquet-wide', 'دسته‌گل', 'A GARDEN, GATHERED', 'تکه‌ای از باغ، برای تو', 'مدل در کنار دسته‌گلی هنری از گل‌های رنگارنگ'],
-    '/flowers/flower-boxes/': ['home-box-wide', 'باکس گل', 'FLOWERS IN A BOX', 'یک قاب از زیبایی', 'مدل کنار باکس رز قرمز'],
+    '/flowers/flower-boxes/': ['home-box-wide', 'باکس گل', 'FLOWERS IN A BOX', 'یک قاب از زیبایی', 'باکس زرشکی گل با رزهای صورتی روشن روی میز سنگی'],
     '/preserved-flowers/': ['editorial-preserved', 'گل نامیرا', 'BEAUTY THAT STAYS', 'زیبایی، ماندگار می‌شود', 'مدل با باکس رز نامیرا'],
     '/gifts/cakes/': ['cakes', 'کیک', 'A SWEET OCCASION', 'به شیرینیِ با هم بودن', 'کیک شکلاتی با میوه‌های قرمز بر پایه نقره‌ای و پارچه زرشکی'],
     '/gifts/chocolates/': ['chocolates', 'شکلات', 'LITTLE INDULGENCES', 'جزئیات کوچکِ دوست‌داشتن', 'جعبه باز شکلات‌های دست‌ساز و روبان طلایی بر پارچه برنزی'],
