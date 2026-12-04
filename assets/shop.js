@@ -63,22 +63,13 @@
             "</h2><p>" +
             format(itemMoney(x)) +
             "</p>" +
-            (x.id === "rose"
-              ? '<select aria-label="اندازه باکس" data-variant="' +
-                i +
-                '"><option value="red-small" ' +
-                (x.variant === "red-small" ? "selected" : "") +
-                '>قرمز · کوچک</option><option value="red-large" ' +
-                (x.variant === "red-large" ? "selected" : "") +
-                ">قرمز · بزرگ</option></select>"
-              : "") +
-            '</div><label>تعداد <input aria-label="تعداد ' +
-            p.name +
-            '" data-qty="' +
-            i +
-            '" type="number" min="1" max="20" value="' +
-            x.qty +
-            '"></label><button data-remove="' +
+            '</div><div class="cart-choices">' +
+            (x.id === "rose" ? '<div class="variant-badges"><span>' + (x.variant?.startsWith("white") ? "سفید" : "قرمز") + '</span><span>' + (x.variant?.endsWith("large") ? "بزرگ" : "کوچک") + '</span></div>' : '') +
+            '<div class="cart-quantity" role="group" aria-label="تعداد ' + escape(p.name) + '">' +
+            '<button type="button" data-qty-step="-1" data-index="' + i + '" aria-label="کاهش تعداد" ' + (x.qty <= 1 ? 'disabled' : '') + '>−</button>' +
+            '<output aria-live="polite">' + Number(x.qty).toLocaleString("fa-IR") + '</output>' +
+            '<button type="button" data-qty-step="1" data-index="' + i + '" aria-label="افزایش تعداد" ' + (x.qty >= 20 ? 'disabled' : '') + '>+</button></div></div>' +
+            '<button data-remove="' +
             i +
             '" aria-label="حذف محصول" class="cart-remove">×</button><b>' +
             format(itemMoney(x) * x.qty) +
@@ -104,40 +95,18 @@
     root.querySelectorAll('[data-currency]').forEach(button => {
       button.onclick = () => { state.checkout.currency = button.dataset.currency; S.save(); cart(); };
     });
-    root.querySelectorAll("[data-qty]").forEach(
-      (el) =>
-        (el.onchange = () => {
-          if (!el.checkValidity()) {
-            el.reportValidity();
-            el.value = state.cart[el.dataset.qty].qty;
-            return;
-          }
-          state.cart[el.dataset.qty].qty = Number(el.value);
-          S.save();
-          cart();
-        }),
-    );
+    root.querySelectorAll("[data-qty-step]").forEach(button => {
+      button.onclick = () => {
+        const item = state.cart[Number(button.dataset.index)];
+        item.qty = Math.max(1, Math.min(20, Number(item.qty) + Number(button.dataset.qtyStep)));
+        S.save();
+        cart();
+      };
+    });
     root.querySelectorAll("[data-remove]").forEach(
       (el) =>
         (el.onclick = () => {
           state.cart.splice(Number(el.dataset.remove), 1);
-          S.save();
-          cart();
-        }),
-    );
-    root.querySelectorAll("[data-variant]").forEach(
-      (el) =>
-        (el.onchange = () => {
-          const item = state.cart[el.dataset.variant];
-          item.variant = el.value;
-          item.price = el.value === "red-large" ? 5500000 : 4000000;
-          const duplicate = state.cart.find(
-            (x) => x !== item && x.id === item.id && x.variant === item.variant,
-          );
-          if (duplicate) {
-            duplicate.qty += item.qty;
-            state.cart.splice(state.cart.indexOf(item), 1);
-          }
           S.save();
           cart();
         }),
@@ -244,7 +213,7 @@
         "</textarea></label>";
     } else {
       body =
-        "<h2>مرور و پرداخت آزمایشی</h2><p>" +
+        '<div class="checkout-review"><h2>مرور و پرداخت آزمایشی</h2><div class="review-details"><p>' +
         escape(c.city) +
         " · " +
         escape(c.address) +
@@ -258,7 +227,7 @@
         escape(c.recipient) +
         "</p><p>پیام هدیه " +
         escape(c.message || "—") +
-        '</p><div class="n-tools"><button type="button" data-edit="1">ویرایش تحویل</button><button type="button" data-edit="2">ویرایش اطلاعات</button></div>' +
+        '</p></div><div class="n-tools"><button type="button" data-edit="1">ویرایش تحویل</button><button type="button" data-edit="2">ویرایش اطلاعات</button></div>' +
         state.cart
           .map(
             (x) =>
@@ -274,10 +243,10 @@
           .join("") +
         '<p><a href="/cart/">ویرایش ارز در سبد خرید</a></p>' +
         (usdAvailable ? "" : "<p>مبلغ نهایی دلاری در حال حاضر قابل اعلام نیست. تومان را انتخاب کنید یا اطلاعات تحویل و اقلام سفارش را بررسی کنید.</p>") +
-        "<p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p>";
+        summary(usesUsd()) + "<p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p></div>";
     }
     root.innerHTML =
-      '<h1>تکمیل سفارش</h1><div id="order-summary">' + summary(usesUsd()) + '</div><div class="n-step">' +
+      '<h1>تکمیل سفارش</h1><div class="n-step">' +
       ["۱. تحویل", "۲. اطلاعات", "۳. مرور و پرداخت"]
         .map(
           (x, i) =>
@@ -301,7 +270,7 @@
     const updateAmounts = () => {
       Object.assign(c, Object.fromEntries(new FormData(form)));
       S.save();
-      root.querySelector("#order-summary").innerHTML = summary(usesUsd());
+
       form.querySelectorAll("[data-checkout-amount]").forEach((amount, i) => {
         const item = state.cart[i];
         amount.textContent = usesUsd()
@@ -523,6 +492,13 @@
     sort.onchange = () => { page = 1; render(); };
     render();
   }
+  function account() {
+    const orders = [...state.orders].reverse();
+    root.innerHTML = '<div class="account-page"><header class="account-heading"><p lang="en" dir="ltr">MY NAMIRA</p><h1>حساب کاربری</h1><p>سفارش‌ها و اطلاعات شما در یک نگاه</p></header>' +
+      '<div class="account-grid"><section class="account-card"><h2>سفارش‌های من</h2>' +
+      (orders.length ? orders.map(order => '<article class="account-order"><div><strong dir="ltr">' + escape(order.id) + '</strong><p>' + escape(new Date(order.created).toLocaleDateString("fa-IR")) + '</p></div><div><span>ثبت آزمایشی</span><p>' + (order.totalUsd == null ? money(order.total) : S.usd(order.totalUsd)) + '</p></div></article>').join("") : '<p>هنوز سفارشی ثبت نکرده‌اید.</p><a href="/flowers/">دیدن محصولات ←</a>') +
+      '</section><aside class="account-card"><h2>اطلاعات حساب</h2><p>ورود و ثبت‌نام در این نسخه نمایشی فعال نیست. سفارش‌های آزمایشی در همین مرورگر نمایش داده می‌شوند.</p><a href="/track-order/">پیگیری سفارش ←</a></aside></div></div>';
+  }
   function tracking() {
     root.innerHTML =
       '<h1>پیگیری سفارش آزمایشی</h1><p>سفارش‌های ثبت‌شده در همین مرورگر قابل پیگیری‌اند.</p><form class="n-form"><label>کد سفارش<input name="id" required placeholder="NM-…"></label><button>پیگیری</button></form><div id="tracking" aria-live="polite"></div>';
@@ -561,7 +537,7 @@
     ],
     "/international/": [
       "سفارش از خارج کشور",
-      "محصول را انتخاب کنید، آدرس گیرنده در ایران را وارد کنید و در مرحله سوم ارز تومان یا دلار را برگزینید. مبالغ دلاری کالا و ارسال در این دمو از پیش تعیین شده‌اند و پرداخت آزمایشی است.",
+      "محصول را انتخاب کنید، آدرس گیرنده در ایران را وارد کنید و در سبد خرید ارز تومان یا دلار را برگزینید. مبالغ دلاری کالا و ارسال در این دمو از پیش تعیین شده‌اند و پرداخت آزمایشی است.",
     ],
     "/about/": [
       "درباره نامیرا",
@@ -585,7 +561,7 @@
     ],
     "/payment-information/": [
       "پرداخت آزمایشی",
-      "انتخاب ارز و نمایش نتیجه پرداخت در مرحله سوم انجام می‌شود.",
+      "ارز در سبد خرید انتخاب می‌شود و نتیجه پرداخت پس از مرحله مرور نمایش داده می‌شود.",
     ],
     "/contact/": [
       "تماس با نامیرا",
@@ -594,6 +570,7 @@
   };
   if (path === "/cart/") cart();
   else if (path === "/checkout/") checkout();
+  else if (path === "/account/") account();
   else if (path === "/track-order/") tracking();
   else if (path === "/order-result/") result();
   else if (info[path])
