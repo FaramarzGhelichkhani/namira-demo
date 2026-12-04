@@ -9,6 +9,7 @@
     opening.setAttribute('aria-label', 'ورودی نامیرا');
     opening.innerHTML = `
       <video class="namira-film__video" muted playsinline preload="none" poster="assets/autumn-rain.webp" aria-hidden="true">
+        <source media="(orientation: portrait)" src="assets/autumn-rain-portrait.mp4" type="video/mp4">
         <source src="assets/autumn-rain.mp4" type="video/mp4">
       </video>
       <div class="namira-film__veil" aria-hidden="true"></div>
