@@ -408,13 +408,13 @@ body[data-palette] .n-header .n-menu[aria-expanded="true"]::before {background:l
 .mag-article>a {color:var(--accent)}.mag-article h1 {font-size:clamp(28px,4vw,44px);font-weight:400}.mag-article-tag {color:var(--muted);margin-top:40px}.mag-lead {font-size:17px;color:var(--muted);line-height:1.9}.mag-article-image {width:100%;max-height:520px;object-fit:cover;display:block;margin:28px 0}.mag-article-text {max-width:720px;margin:40px auto;line-height:2.2}.mag-article-text a {color:var(--accent)}.mag-related {margin-top:70px}.mag-related h2 {font-weight:400}.mag-related .mag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:767px){.n-top {grid-template-columns:44px minmax(0,1fr) 44px 44px;grid-template-areas:'menu brand cart contact' 'search search search account';gap:10px 8px}.n-contact {grid-area:contact;width:44px;height:44px}.n-account {grid-area:account}.n-cart {grid-area:cart}.mag-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.mag-card-copy h2 {font-size:16px}.mag-card-copy p {font-size:12px}.magazine-heading span {font-size:8px}.mag-article-image {max-height:360px}.mag-related .mag-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.editorial-v2 .editorial-campaign:nth-child(-n+2) {aspect-ratio:16/9}
-body.editorial-v2 .editorial-campaign:nth-child(-n+2) :is(.campaign-copy,.campaign-caption) {
+body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy {
   left:auto;
   right:24px;
   text-align:right;
 }
 @media (max-width:767px) {
-  body.editorial-v2 .editorial-campaign:nth-child(-n+2) :is(.campaign-copy,.campaign-caption) {right:12px}
+  body.editorial-v2 .editorial-campaign:nth-child(-n+2) .campaign-copy {right:12px}
 }
 
 /* Mobile header and expandable search */
