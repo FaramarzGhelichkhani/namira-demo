@@ -6,12 +6,12 @@
   palettes.setAttribute('role', 'group');
   palettes.setAttribute('aria-label', 'پالت رنگ طراحی جدید');
   palettes.innerHTML = '<span>پالت رنگ</span>' + [
-    ['cacao','کاکائویی','#30261f'],['ivory','عاجی و زرشکی','#f4efe6'],
+    ['autumn','باران پاییزی','#784137'],['cacao','کاکائویی','#30261f'],['ivory','عاجی و زرشکی','#f4efe6'],
     ['olive','زیتونی','#e9e9dc'],['plum','آلویی','#301f2c'],
     ['slate','دودی و طلایی','#202b31'],['bloom','باغ انگلیسی','#212C12'], ['fresco','فرسکوی سفالی','#823c32'], ['ink','جوهر و چینی','#263d58'], ['iris','زنبق و مه','#564268']
-  ].map(([id,name,color]) => `<button type="button" data-palette="${id}" aria-pressed="${id==='bloom'}" style="border-bottom:5px solid ${color}">${name}</button>`).join('');
+  ].map(([id,name,color]) => `<button type="button" data-palette="${id}" aria-pressed="${id==='autumn'}" style="border-bottom:5px solid ${color}">${name}</button>`).join('');
   document.getElementById('previewControls').prepend(palettes);
-  let palette = 'bloom';
+  let palette = 'autumn';
   palettes.addEventListener('click', event => {
     const button = event.target.closest('[data-palette]');
     if (!button) return;

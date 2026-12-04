@@ -448,4 +448,29 @@ body.editorial-v2 .namira-film__continue {position:absolute;bottom:clamp(28px,6v
 .namira-film__continue span {display:inline-block;margin-inline-start:10px;font-size:20px}
 .namira-film__continue:focus-visible {outline:2px solid #fff;outline-offset:5px}
 @media (max-width:767px){.namira-film__video {object-position:center}.namira-film__brand {font-size:clamp(42px,11vw,62px)}}
-@media (prefers-reduced-motion:reduce){.namira-film__video {visibility:hidden}body.editorial-v2 .namira-film {background:#1a1011 url('entry-flower.webp') center / cover no-repeat}}
+@media (prefers-reduced-motion:reduce){.namira-film__video {visibility:hidden}body.editorial-v2 .namira-film {background:#1a1011 url('autumn-rain.webp') center / cover no-repeat}}
+
+/* Autumn paper, rain-dark foliage and the warm red of wet garden roses. */
+body[data-theme][data-palette="autumn"] {
+  --bg:#eee8dd; --panel:#faf6ee; --ink:#302a23; --muted:#66594f;
+  --accent:#743b34; --on:#fff9f0; --soft:#f7f1e7; --line:#cfc4b4;
+  --foot:#2b332a; --footink:#fffaef;
+}
+body:is(.editorial-v2,.storefront,.pdp)[data-palette] .n-header {
+  position:sticky; top:0; z-index:20;
+  background:color-mix(in srgb,var(--foot) 82%,transparent);
+  backdrop-filter:blur(19px); -webkit-backdrop-filter:blur(19px);
+  border-bottom:1px solid color-mix(in srgb,var(--footink) 20%,transparent);
+  transition:background-color .22s ease;
+}
+body.editorial-v2 .n-header {margin-bottom:calc(-1 * var(--intro-header-height));}
+body.editorial-v2[data-palette] .n-header.over-film {
+  background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none;
+  --footink:#fff9ef; color:var(--footink);
+}
+body.editorial-v2 .namira-film {min-height:0}
+.namira-film__veil {background:linear-gradient(180deg,#131913be 0%,transparent 33%,transparent 50%,#1d1915ae 100%)}
+body.editorial-v2 .namira-film__content {align-self:end;margin-bottom:clamp(100px,17vh,155px)}
+body.editorial-v2 .namira-film__name {color:#fff9ef;margin:8px 0 0;font:400 clamp(16px,2vw,22px)/1.8 Tahoma,sans-serif}
+body.editorial-v2 .editorial-collections {scroll-margin-top:calc(var(--intro-header-height) + 12px)}
+@media(prefers-reduced-motion:reduce){body[data-palette] .n-header{transition:none}}

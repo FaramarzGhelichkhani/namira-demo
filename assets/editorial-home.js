@@ -1,35 +1,45 @@
 (() => {
   document.body.classList.add('editorial-v2');
   document.title = 'نامیرا | بوتیک گل و هدیه';
-  // A scrollable cinematic opening sits before the store header.
+  // Keep navigation in the page flow above the opening film.
   const storeHeader = document.querySelector('.n-header');
   if (storeHeader) {
     const opening = document.createElement('section');
     opening.className = 'namira-film';
     opening.setAttribute('aria-label', 'ورودی نامیرا');
     opening.innerHTML = `
-      <video class="namira-film__video" muted playsinline preload="metadata" poster="assets/entry-flower.webp" aria-hidden="true">
-        <source src="assets/entry-flower.mp4" type="video/mp4">
+      <video class="namira-film__video" muted playsinline preload="none" poster="assets/autumn-rain.webp" aria-hidden="true">
+        <source src="assets/autumn-rain.mp4" type="video/mp4">
       </video>
       <div class="namira-film__veil" aria-hidden="true"></div>
       <div class="namira-film__content">
         <div class="namira-film__brand" lang="en" dir="ltr">NAMIRA</div>
-        <div class="namira-film__name">نامیرا</div>
+        <h1 class="namira-film__name">بوتیک گل و هدیهٔ نامیرا</h1>
       </div>
       <button class="namira-film__continue" type="button">کشف مجموعه‌ها <span aria-hidden="true">↓</span></button>`;
     const banner = document.querySelector('.n-demo');
-    (banner || storeHeader).before(opening);
+    storeHeader.after(opening);
+    if (banner) opening.after(banner);
+    const measureHeader = () => document.body.style.setProperty('--intro-header-height', storeHeader.offsetHeight + 'px');
+    measureHeader();
+    new ResizeObserver(measureHeader).observe(storeHeader);
     const video = opening.querySelector('video');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!reducedMotion.matches) {
-      video.play().catch(() => {});
-    }
-    reducedMotion.addEventListener('change', event => {
-      if (event.matches) video.pause();
+    const updatePlayback = () => {
+      if (reducedMotion.matches || navigator.connection?.saveData) video.pause();
       else if (!video.ended) video.play().catch(() => {});
+    };
+    updatePlayback();
+    reducedMotion.addEventListener('change', updatePlayback);
+    const observeFilm = new IntersectionObserver(([entry]) => {
+      storeHeader.classList.toggle('over-film', entry.isIntersecting);
     });
+    storeHeader.classList.add('over-film');
+    observeFilm.observe(opening);
     opening.querySelector('button').addEventListener('click', () => {
-      storeHeader.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' });
+      document.querySelector('.editorial-collections')?.scrollIntoView({
+        behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start'
+      });
     });
   }
 
