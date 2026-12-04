@@ -212,38 +212,50 @@
         escape(c.message) +
         "</textarea></label>";
     } else {
-      body =
-        '<div class="checkout-review"><h2>مرور و پرداخت آزمایشی</h2><div class="review-details"><p>' +
-        escape(c.city) +
-        " · " +
-        escape(c.address) +
-        "</p><p>" +
-        escape(c.date) +
-        " · " +
-        escape(c.slot) +
-        "</p><p>خریدار " +
-        escape(c.buyer) +
-        " · گیرنده " +
-        escape(c.recipient) +
-        "</p><p>پیام هدیه " +
-        escape(c.message || "—") +
-        '</p></div><div class="n-tools"><button type="button" data-edit="1">ویرایش تحویل</button><button type="button" data-edit="2">ویرایش اطلاعات</button></div>' +
-        state.cart
-          .map(
-            (x) =>
-              "<p>" +
-              S.product(x.id).name +
-              " × " +
-              x.qty.toLocaleString("fa-IR") +
-              ' — <span data-checkout-amount>' +
-              (usesUsd() ? S.usd(S.usdPrice(x.id, x.variant) * x.qty) : money(x.price * x.qty)) +
-              "</span>" +
-              "</p>",
-          )
-          .join("") +
-        '<p><a href="/cart/">ویرایش ارز در سبد خرید</a></p>' +
-        (usdAvailable ? "" : "<p>مبلغ نهایی دلاری در حال حاضر قابل اعلام نیست. تومان را انتخاب کنید یا اطلاعات تحویل و اقلام سفارش را بررسی کنید.</p>") +
-        summary(usesUsd()) + "<p>پرداخت شبیه‌سازی می‌شود. اطلاعات کارت بانکی لازم نیست.</p></div>";
+      const formatReviewPrice = (amount) =>
+        amount == null ? "اعلام نشده" : (usesUsd() ? S.usd(amount) : money(amount));
+      const items = state.cart.map((item) => {
+        const product = S.product(item.id);
+        const unit = usesUsd() ? S.usdPrice(item.id, item.variant) : item.price;
+        const variant = item.id === "rose"
+          ? (item.variant?.startsWith("white") ? "سفید" : "قرمز") + " · " +
+            (item.variant?.endsWith("large") ? "بزرگ" : "کوچک")
+          : "";
+        const image = item.id === "rose" && item.variant?.startsWith("white")
+          ? "assets/gallery/rose-white-full.webp"
+          : "assets/gallery/" + encodeURIComponent(item.id) + "-full.webp";
+        return '<article class="review-item"><img src="' + image + '" alt="">' +
+          '<div class="review-item-info"><h4>' + escape(product.name) + '</h4>' +
+          (variant ? '<p>' + escape(variant) + '</p>' : '') +
+          '<p>تعداد ' + Number(item.qty).toLocaleString("fa-IR") + '</p></div>' +
+          '<strong data-checkout-amount>' + formatReviewPrice(unit == null ? null : unit * item.qty) +
+          '</strong></article>';
+      }).join("");
+      const subtotal = usesUsd() ? subtotalUsd : S.subtotal();
+      const shipping = usesUsd() ? shippingUsd : S.shipping();
+      body = '<div class="checkout-review">' +
+        '<div class="review-intro"><span lang="en" dir="ltr">THE FINAL DETAILS</span>' +
+        '<h2>مرور سفارش</h2><p>جزئیات هدیه و تحویل را پیش از پرداخت بررسی کنید.</p></div>' +
+        '<div class="review-grid"><div class="review-main">' +
+        '<section class="review-section"><div class="review-heading"><h3>محصولات سفارش</h3>' +
+        '<a href="/cart/">ویرایش سبد</a></div><div class="review-items">' + items + '</div></section>' +
+        '<section class="review-section"><div class="review-heading"><h3>تحویل هدیه</h3>' +
+        '<button type="button" data-edit="1">ویرایش</button></div>' +
+        '<dl class="review-data"><div><dt>مقصد</dt><dd>' + escape(c.city) + '، ' + escape(c.address) +
+        '</dd></div><div><dt>زمان تحویل</dt><dd>' + escape(c.date) + ' · ' + escape(c.slot) +
+        '</dd></div><div><dt>گیرنده</dt><dd>' + escape(c.recipient) + ' · ' + escape(c.phone) +
+        '</dd></div></dl></section>' +
+        '<section class="review-section"><div class="review-heading"><h3>اطلاعات سفارش‌دهنده</h3>' +
+        '<button type="button" data-edit="2">ویرایش</button></div>' +
+        '<dl class="review-data"><div><dt>خریدار</dt><dd>' + escape(c.buyer) + '</dd></div>' +
+        '<div><dt>ایمیل</dt><dd dir="auto">' + escape(c.email) + '</dd></div>' +
+        '<div><dt>پیام هدیه</dt><dd>' + escape(c.message || "—") + '</dd></div></dl></section></div>' +
+        '<aside class="review-total"><h3>خلاصه پرداخت</h3><div class="review-total-line"><span>مبلغ محصولات</span><strong>' +
+        formatReviewPrice(subtotal) + '</strong></div><div class="review-total-line"><span>هزینه ارسال آزمایشی</span><strong>' +
+        formatReviewPrice(shipping) + '</strong></div><div class="review-total-line review-grand-total"><span>مبلغ قابل پرداخت</span><strong>' +
+        formatReviewPrice(subtotal == null || shipping == null ? null : subtotal + shipping) +
+        '</strong></div><p>ارز سفارش · ' + (usesUsd() ? 'دلار' : 'تومان') +
+        ' <a href="/cart/">تغییر</a></p><p class="review-note">پرداخت در این نسخه آزمایشی است.</p></aside></div></div>';
     }
     root.innerHTML =
       '<h1>تکمیل سفارش</h1><div class="n-step">' +
@@ -257,9 +269,9 @@
             "</span>",
         )
         .join("") +
-      '</div><div class="n-layout"><form class="n-form" id="checkout-form">' +
+      '</div><div class="n-layout"><form class="n-form' + (step === 3 ? ' review-form' : '') + '" id="checkout-form">' +
       body +
-      '<div class="n-tools">' +
+      '<div class="n-tools checkout-actions">' +
       (step > 1
         ? '<button type="button" id="previous">مرحله قبل</button>'
         : "") +
