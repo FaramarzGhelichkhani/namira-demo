@@ -125,34 +125,6 @@ document.getElementById("full").onclick = () => {
   fit = !fit;
   size();
 };
-function gotoVD() {
-  if (page !== "home") {
-    page = "home";
-    jump = true;
-    load();
-  } else {
-    frame.contentWindow.jumpVD?.();
-  }
-}
-document.querySelectorAll("[data-vd]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      vd = b.dataset.vd;
-      document
-        .querySelectorAll("[data-vd]")
-        .forEach((x) =>
-          x.setAttribute("aria-pressed", String(x.dataset.vd === vd)),
-        );
-      document.getElementById("vdinfo").textContent = {
-        static: "تصویر ثابت · مبنای مقایسه",
-        product: "مدل سه‌بعدی با نورپردازی و متریال اصلاح‌شده · آزمایشی",
-        art: "شکوفه جاودان · مدل سه‌بعدی مفهومی اصلاح‌شده",
-      }[vd];
-      gotoVD();
-      frame.contentWindow.setVDMode?.(vd);
-    }),
-);
-document.getElementById("jumpvd").onclick = gotoVD;
 window.addEventListener("resize", size);
 if (innerWidth < 650) {
   dev = "mobile";

@@ -274,3 +274,15 @@ body[data-theme] .cart-continue {display:flex;justify-content:space-between;alig
 #order-summary + .n-step + .n-layout {display:block;max-width:800px;margin-inline:auto}
 #checkout-form {background:var(--panel);border:1px solid var(--line);padding:clamp(18px,4vw,36px);border-radius:10px}
 #checkout-form .primary {min-width:160px;padding:14px 24px}
+
+.cart-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cart-heading h1 {margin:0}
+.cart-heading .cart-currency {display:flex;align-items:center;gap:5px;padding:12px 0}
+.cart-heading .cart-currency span {margin-inline-end:6px;white-space:nowrap}
+.cart-heading .cart-currency button {min-width:0;padding:8px 12px}
+#checkout-form > .n-tools {display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+.cart-continue {justify-content:center!important;gap:12px}
+body[data-palette] .n-header .n-nav a {color:var(--footink)}
+body[data-palette] .n-header .n-menu {background:transparent;color:var(--footink);border-color:color-mix(in srgb,var(--footink) 45%,transparent)}
+body[data-palette] .n-header .n-menu::before {background:linear-gradient(currentColor,currentColor) top/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) bottom/100% 1.5px no-repeat}
+body[data-palette] .n-header .n-menu[aria-expanded="true"]::before {background:linear-gradient(45deg,transparent 47%,currentColor 48%,currentColor 53%,transparent 54%),linear-gradient(-45deg,transparent 47%,currentColor 48%,currentColor 53%,transparent 54%)}

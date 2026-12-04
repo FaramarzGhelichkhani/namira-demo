@@ -47,9 +47,9 @@
     const itemMoney = (item) => useUsd ? S.usdPrice(item.id,item.variant) : item.price;
     const format = useUsd ? S.usd : money;
     root.innerHTML =
-      '<h1>سبد خرید</h1><fieldset class="cart-currency"><legend>ارز سفارش</legend>' +
+      '<div class="cart-heading"><h1>سبد خرید</h1><div class="cart-currency" role="group" aria-label="ارز سفارش"><span>ارز سفارش</span>' +
       '<button data-currency="IRR" aria-pressed="' + !useUsd + '">تومان</button>' +
-      '<button data-currency="USD" aria-pressed="' + useUsd + '" ' + (subtotalUsd === null ? 'disabled' : '') + '>دلار $</button></fieldset><div class="cart-content"><div>' +
+      '<button data-currency="USD" aria-pressed="' + useUsd + '" ' + (subtotalUsd === null ? 'disabled' : '') + '>دلار $</button></div></div><div class="cart-content"><div>' +
       state.cart
         .map((x, i) => {
           const p = S.product(x.id);
