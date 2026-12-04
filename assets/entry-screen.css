@@ -1,0 +1,16 @@
+.namira-entry[hidden] {display:none!important}
+.namira-entry {position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;overflow:hidden;background:#130b0b;color:#fff8ed;cursor:pointer;opacity:1;transition:opacity 850ms ease}
+.namira-entry.is-leaving {opacity:0;pointer-events:none}
+.namira-entry__image {position:absolute;inset:-3%;background:#130b0b url('entry-rose.webp') 63% 50% / cover no-repeat;animation:namira-entry-drift 19s ease-in-out infinite alternate;will-change:transform}
+.namira-entry__shade {position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,7,.72),rgba(8,9,7,.14) 68%),linear-gradient(0deg,rgba(12,7,7,.5),transparent 40%);pointer-events:none}
+.namira-entry__light {position:absolute;inset:-30%;background:radial-gradient(ellipse at 38% 30%,rgba(244,222,193,.13),transparent 32%);mix-blend-mode:screen;animation:namira-entry-light 12s ease-in-out infinite alternate;pointer-events:none}
+.namira-entry__content {position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;color:#fff8ed}
+.namira-entry__brand {font:400 clamp(42px,8vw,95px)/1.1 Georgia,serif;letter-spacing:.18em;padding-inline-start:.18em;text-shadow:0 2px 20px #0008}
+.namira-entry__persian {font:400 clamp(17px,2.4vw,25px)/1.8 Tahoma,sans-serif;letter-spacing:.08em;margin-top:8px;color:#f6eee5}
+.namira-entry .namira-entry__button {margin-top:42px;min-height:48px;padding:12px 24px;color:#fff8ed;background:#120d0b59;border:1px solid #fff9;border-radius:0;font:14px Tahoma,sans-serif;transition:background .3s ease,border-color .3s ease}
+.namira-entry .namira-entry__button:hover,.namira-entry .namira-entry__button:focus-visible {background:#fff8ed;color:#2b1d1b;border-color:#fff8ed;outline:2px solid #fff8ed;outline-offset:4px}
+html.namira-entry-open,html.namira-entry-open body {overflow:hidden}
+@keyframes namira-entry-drift {from {transform:scale(1)} to {transform:scale(1.075) translate(-.5%,.35%)}}
+@keyframes namira-entry-light {from {transform:translateX(-4%);opacity:.45} to {transform:translateX(7%);opacity:.9}}
+@media(max-width:767px){.namira-entry__image{background-position:66% center}.namira-entry__shade{background:linear-gradient(0deg,#100809c7,#10080942 72%)}.namira-entry__brand{font-size:clamp(38px,11vw,60px)}.namira-entry .namira-entry__button{margin-top:32px}}
+@media(prefers-reduced-motion:reduce){.namira-entry,.namira-entry__button{transition:none!important}.namira-entry__image,.namira-entry__light{animation:none!important}}
