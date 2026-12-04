@@ -507,14 +507,3 @@ body.editorial-v2 .editorial-collections {scroll-margin-top:calc(var(--intro-hea
 .account-order dt {font-size:.8rem;color:var(--muted)}
 .account-order dd {margin:0}
 .account-order > a {display:inline-flex;align-items:center;min-height:44px}
-
-body.editorial-v2 .editorial-campaign[data-campaign="home-box-wide"] {
-  grid-column: 1 / -1;
-  width: 100vw;
-  max-width: none;
-  margin-inline: calc(50% - 50vw);
-  aspect-ratio: 3 / 1;
-}
-@media (max-width: 767px) {
-  body.editorial-v2 .editorial-campaign[data-campaign="home-box-wide"] {aspect-ratio: 16 / 9}
-}
