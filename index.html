@@ -512,47 +512,9 @@
     </div>
     <nav class="tabs" aria-label="بخش‌های ارائه">
       <button data-tab="preview" aria-pressed="true">۰۱ · تجربه سایت</button
-      ><button data-tab="compare">۰۲ · مقایسه</button
-      ><button data-tab="identity">۰۳ · هویت بصری</button
       ><button data-tab="feedback">۰۴ · بازخورد</button>
     </nav>
     <div id="previewControls">
-      <div class="intro">
-        <span>VISUAL DIRECTION / 05.5</span>
-        <p>
-          سه مسیر بصری، یک تجربه خرید. تصاویر، قیمت‌ها و موجودی در این ارائه
-          آزمایشی‌اند.
-        </p>
-      </div>
-      <div class="row themes">
-        <button data-theme="editorial" aria-pressed="true">
-          <span
-            ><b>۰۱ · Editorial Luxury</b><small>گرم، هنری و باوقار</small></span
-          ><span class="swatches"
-            ><i style="background: #faf8f4"></i
-            ><i style="background: #6b0d1e"></i
-            ><i style="background: #30231f"></i
-          ></span></button
-        ><button data-theme="minimal" aria-pressed="false">
-          <span
-            ><b>۰۲ · Contemporary Minimalism</b
-            ><small>روشن، دقیق و معماری‌محور</small></span
-          ><span class="swatches"
-            ><i style="background: #f8f7f4"></i
-            ><i style="background: #505938"></i
-            ><i style="background: #eae6df"></i
-          ></span></button
-        ><button data-theme="atelier" aria-pressed="false">
-          <span
-            ><b>۰۳ · Chromatic Atelier</b
-            ><small>تیره، سینمایی و جسور</small></span
-          ><span class="swatches"
-            ><i style="background: #151713"></i
-            ><i style="background: #222b23"></i
-            ><i style="background: #e0b38d"></i
-          ></span>
-        </button>
-      </div>
       <div class="row actions">
         <strong>صفحه</strong
         ><button data-page="home" aria-pressed="true">صفحه اصلی</button
@@ -584,86 +546,6 @@
     </div>
   </main>
   <button id="exitImmersive" hidden>↩ بازگشت به ارائه</button>
-  <main id="comparePanel" class="panel" hidden>
-    <div class="sectionhead">
-      <span>02 / SIDE BY SIDE</span>
-      <h2>مقایسه در یک نگاه</h2>
-      <p>
-        تصاویر واقعی گرفته‌شده از همین دمو؛ برای تجربه زنده هر گزینه، «مشاهده
-        تعاملی» را انتخاب کنید.
-      </p>
-    </div>
-    <div class="comparetools">
-      <label
-        >مقایسه
-        <select id="compareKind">
-          <option value="themes">سه تم</option>
-          <option value="experiences">سه تجربه A / B / C</option>
-        </select></label
-      ><label
-        >دستگاه
-        <select id="compareDev">
-          <option value="desktop">دسکتاپ</option>
-          <option value="mobile">موبایل</option>
-        </select></label
-      ><label id="cmpPageWrap"
-        >صفحه
-        <select id="comparePage">
-          <option value="home">صفحه اصلی</option>
-          <option value="pdp">صفحه محصول</option>
-        </select></label
-      ><label id="cmpThemeWrap" hidden
-        >تم
-        <select id="compareTheme">
-          <option value="editorial">Editorial Luxury</option>
-          <option value="minimal">Contemporary Minimalism</option>
-          <option value="atelier">Chromatic Atelier</option>
-        </select></label
-      >
-    </div>
-    <div id="comparison" class="comparison"></div>
-    <p class="muted">
-      تصاویر مدل‌های سه‌بعدی مفهومی هستند و کیفیت نهایی تجاری را نمایش نمی‌دهند.
-    </p>
-  </main>
-  <main id="identityPanel" class="panel" hidden>
-    <div class="sectionhead">
-      <span>03 / ART DIRECTION</span>
-      <h2>هویت بصری نامیرا</h2>
-      <p>
-        اتود مشترک لوگوتایپ؛ سه پالت رنگی و جهت‌گیری عکاسی. انتخاب نهایی فونت و
-        لوگو در مراحل بعد انجام می‌شود.
-      </p>
-    </div>
-    <img
-      id="identityImage"
-      class="identityimage"
-      alt="برد هویت بصری سه تم نامیرا"
-    />
-    <div class="identitynotes">
-      <article>
-        <h3>لوگوتایپ</h3>
-        <p>
-          لوگوی دوزبانه مشترک؛ بدون نمادهای کلیشه‌ای. طراحی اختصاصی هنوز نهایی
-          نیست.
-        </p>
-      </article>
-      <article>
-        <h3>تایپوگرافی</h3>
-        <p>
-          Vazirmatn برای متن رابط، Noto Naskh Arabic / Amiri برای تیترهای هنری،
-          Bodoni Moda برای لاتین؛ گزینه‌های پیشنهادی، نه انتخاب نهایی.
-        </p>
-      </article>
-      <article>
-        <h3>عکاسی و حرکت</h3>
-        <p>
-          کاتالوگ دقیق، عکاسی مفهومی برای کالکشن‌ها و نور سینمایی برای تم تیره.
-          حرکت اختیاری و بدون قفل اسکرول.
-        </p>
-      </article>
-    </div>
-  </main>
   <main id="feedbackPanel" class="panel" hidden>
     <div class="sectionhead">
       <span>04 / CLIENT REVIEW</span>
@@ -680,14 +562,6 @@
             name="reviewer"
             maxlength="100"
             placeholder="نام یا عنوان" /></label
-        ><label
-          >تم منتخب<select name="theme" required>
-            <option value="">انتخاب کنید</option>
-            <option value="editorial">Editorial Luxury</option>
-            <option value="minimal">Contemporary Minimalism</option>
-            <option value="atelier">Chromatic Atelier</option>
-            <option value="undecided">هنوز تصمیم نگرفته‌ام</option>
-          </select></label
         ><label
           >تجربه منتخب<select name="experience" required>
             <option value="">انتخاب کنید</option>

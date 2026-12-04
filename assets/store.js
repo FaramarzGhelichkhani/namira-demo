@@ -15,6 +15,7 @@ window.Shop = (() => {
   } catch {
     state = initial;
   }
+  state.theme = "editorial";
   const catalog = [
     {
       id: "rose",
@@ -102,7 +103,7 @@ window.Shop = (() => {
   const productCard = (p, heading = "h2") => {
     const usd = usdPrice(p.id, p.id === "rose" ? "red-small" : "standard");
     return `<article class="catalog-tile"><a href="/product/${p.slug}/" aria-label="سفارش ${escape(p.name)}">
-      <img data-catalog-image="${p.image}" src="${productImage(p.image)}" alt="${escape(p.name)}" loading="lazy">
+      <img src="assets/gallery/${p.id}-full.webp" alt="${escape(p.name)}" loading="lazy">
       <div class="catalog-copy"><${heading}>${escape(p.name)}</${heading}><small lang="en" dir="ltr">${escape(p.english)}</small>
       <div class="catalog-prices"><strong>${money(p.price)}</strong><bdi dir="ltr">$${usd}</bdi></div>
       <span class="catalog-order">سفارش محصول</span></div></a></article>`;

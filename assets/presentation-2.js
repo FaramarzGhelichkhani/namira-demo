@@ -1,44 +1,6 @@
-const CLIENT_SHOTS = {
-  editorial_home_desktop: "assets/compare-editorial_home_desktop.jpg",
-  editorial_pdp_desktop: "assets/compare-editorial_pdp_desktop.jpg",
-  editorial_static_desktop: "assets/compare-editorial_static_desktop.jpg",
-  editorial_product_desktop: "assets/compare-editorial_product_desktop.jpg",
-  editorial_art_desktop: "assets/compare-editorial_art_desktop.jpg",
-  editorial_home_mobile: "assets/compare-editorial_home_mobile.jpg",
-  editorial_pdp_mobile: "assets/compare-editorial_pdp_mobile.jpg",
-  editorial_static_mobile: "assets/compare-editorial_static_mobile.jpg",
-  editorial_product_mobile: "assets/compare-editorial_product_mobile.jpg",
-  editorial_art_mobile: "assets/compare-editorial_art_mobile.jpg",
-  minimal_home_desktop: "assets/compare-minimal_home_desktop.jpg",
-  minimal_pdp_desktop: "assets/compare-minimal_pdp_desktop.jpg",
-  minimal_static_desktop: "assets/compare-minimal_static_desktop.jpg",
-  minimal_product_desktop: "assets/compare-minimal_product_desktop.jpg",
-  minimal_art_desktop: "assets/compare-minimal_art_desktop.jpg",
-  minimal_home_mobile: "assets/compare-minimal_home_mobile.jpg",
-  minimal_pdp_mobile: "assets/compare-minimal_pdp_mobile.jpg",
-  minimal_static_mobile: "assets/compare-minimal_static_mobile.jpg",
-  minimal_product_mobile: "assets/compare-minimal_product_mobile.jpg",
-  minimal_art_mobile: "assets/compare-minimal_art_mobile.jpg",
-  atelier_home_desktop: "assets/compare-atelier_home_desktop.jpg",
-  atelier_pdp_desktop: "assets/compare-atelier_pdp_desktop.jpg",
-  atelier_static_desktop: "assets/compare-atelier_static_desktop.jpg",
-  atelier_product_desktop: "assets/compare-atelier_product_desktop.jpg",
-  atelier_art_desktop: "assets/compare-atelier_art_desktop.jpg",
-  atelier_home_mobile: "assets/compare-atelier_home_mobile.jpg",
-  atelier_pdp_mobile: "assets/compare-atelier_pdp_mobile.jpg",
-  atelier_static_mobile: "assets/compare-atelier_static_mobile.jpg",
-  atelier_product_mobile: "assets/compare-atelier_product_mobile.jpg",
-  atelier_art_mobile: "assets/compare-atelier_art_mobile.jpg",
-  identity: "assets/13da167e7ca667b8.jpg",
-};
 (() => {
   const $ = (id) => document.getElementById(id),
     all = (s) => [...document.querySelectorAll(s)];
-  const themes = {
-    editorial: ["Editorial Luxury", "هنری، گرم و باوقار"],
-    minimal: ["Contemporary Minimalism", "مدرن، دقیق و معماری‌محور"],
-    atelier: ["Chromatic Atelier", "تیره، سینمایی و جسور"],
-  };
   const experiences = {
     static: ["A — Static Editorial", "عکاسی ثابت؛ مبنای مقایسه"],
     product: ["B — Interactive Product", "مدل مفهومی قابل چرخش"],
@@ -73,12 +35,12 @@ const CLIENT_SHOTS = {
     );
     $("previewControls").hidden = t !== "preview";
     stage.hidden = t !== "preview";
-    for (let k of ["compare", "identity", "feedback"])
+    for (let k of ["feedback"])
       $(k + "Panel").hidden = t !== k;
     if (t === "preview") {
       size();
     } else {
-      if (t === "compare") renderCompare();
+      
       window.scrollTo(0, 0);
     }
   }
@@ -135,83 +97,6 @@ const CLIENT_SHOTS = {
       : "تمام‌صفحه مرورگر";
     size();
   });
-  function live(t, p, d, v) {
-    selectTab("preview");
-    theme = t;
-    page = p;
-    dev = d;
-    vd = v;
-    family = "rose";
-    jump = p === "home" && v !== "static";
-    all("[data-vd]").forEach((x) =>
-      x.setAttribute("aria-pressed", String(x.dataset.vd === vd)),
-    );
-    $("vdinfo").textContent = experiences[vd][1];
-    load();
-    if (
-      p === "home" &&
-      v === "static" &&
-      $("compareKind").value === "experiences"
-    ) {
-      jump = true;
-    }
-    window.scrollTo(0, 0);
-  }
-  function renderCompare() {
-    let k = $("compareKind").value,
-      d = $("compareDev").value,
-      p = $("comparePage").value,
-      t = $("compareTheme").value;
-    let byExp = k === "experiences";
-    $("cmpPageWrap").hidden = byExp;
-    $("cmpThemeWrap").hidden = !byExp;
-    let dest = $("comparison");
-    dest.replaceChildren();
-    let options = byExp ? Object.entries(experiences) : Object.entries(themes);
-    for (let [id, meta] of options) {
-      let key = byExp ? `${t}_${id}_${d}` : `${id}_${p}_${d}`,
-        imgsrc = CLIENT_SHOTS[key];
-      let a = document.createElement("article");
-      let h = document.createElement("h3");
-      h.textContent = meta[0];
-      let desc = document.createElement("p");
-      desc.textContent = meta[1];
-      a.append(h, desc);
-      if (imgsrc) {
-        let shot = document.createElement("button");
-        shot.className = "shot";
-        shot.setAttribute("aria-label", "بزرگنمایی " + meta[0]);
-        let image = document.createElement("img");
-        image.src = imgsrc;
-        image.alt = meta[0] + " — " + (d === "mobile" ? "موبایل" : "دسکتاپ");
-        shot.append(image);
-        shot.onclick = () => {
-          $("zoomTitle").textContent = meta[0];
-          $("zoomImage").src = imgsrc;
-          $("zoomDialog").showModal();
-        };
-        a.append(shot);
-      } else {
-        let note = document.createElement("p");
-        note.textContent =
-          "نمای تصویری در این نسخه موجود نیست؛ نمونه تعاملی قابل اجراست.";
-        a.append(note);
-      }
-      let b = document.createElement("button");
-      b.className = "live";
-      b.textContent = "مشاهده تعاملی ↗";
-      b.onclick = () => {
-        live(byExp ? t : id, byExp ? "home" : p, d, byExp ? id : "static");
-        if (byExp && id === "static") jump = true;
-      };
-      a.append(b);
-      dest.append(a);
-    }
-  }
-  for (let id of ["compareKind", "compareDev", "comparePage", "compareTheme"])
-    $(id).onchange = renderCompare;
-  $("closeZoom").onclick = () => $("zoomDialog").close();
-  $("identityImage").src = CLIENT_SHOTS.identity;
   const form = $("reviewForm"),
     storageKey = "namira-client-review-5.5",
     state = $("reviewStatus");
@@ -256,7 +141,6 @@ const CLIENT_SHOTS = {
       "NAMIRA — Client feedback 5.5",
       "زمان: " + r.date,
       "نام: " + (r.reviewer || "—"),
-      "تم: " + (themes[r.theme]?.[0] || r.theme || "—"),
       "تجربه: " + (experiences[r.experience]?.[0] || r.experience || "—"),
       "نظر کلی: " + r.decision,
       "صفحه اصلی: " + (r.home || "—"),

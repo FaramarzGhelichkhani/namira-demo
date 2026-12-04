@@ -1,5 +1,5 @@
 /* Only the alternate homepage changes; the original and shop routes remain intact. */
-body:is(.editorial-v2, .pdp) {
+body:is(.editorial-v2, .pdp, .storefront) {
   --bg: #30261f;
   --panel: #3a2f27;
   --on: #30261f;
@@ -135,10 +135,10 @@ body.editorial-v2 .muted, body.editorial-v2 main small { color: var(--muted); }
  body.editorial-v2 .catalog-copy h3 { font-size: 14px; }
 }
 /* Selectable colour studies for the alternate homepage. */
-body:is(.editorial-v2, .pdp)[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#382b26; --accent:#7b313f; --line:#382b2630; --muted:#6d5f55; --foot:#382b26; --footink:#f4efe6; --on:#f4efe6; }
-body:is(.editorial-v2, .pdp)[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
-body:is(.editorial-v2, .pdp)[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
-body:is(.editorial-v2, .pdp)[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
+body:is(.editorial-v2, .pdp, .storefront)[data-palette="ivory"] { --bg:#f4efe6; --panel:#e6d9c9; --ink:#382b26; --accent:#7b313f; --line:#382b2630; --muted:#6d5f55; --foot:#382b26; --footink:#f4efe6; --on:#f4efe6; }
+body:is(.editorial-v2, .pdp, .storefront)[data-palette="olive"] { --bg:#e9e9dc; --panel:#d8dac8; --ink:#29352b; --accent:#53664b; --line:#29352b30; --muted:#5e6a58; --foot:#29352b; --footink:#e9e9dc; --on:#e9e9dc; }
+body:is(.editorial-v2, .pdp, .storefront)[data-palette="plum"] { --bg:#301f2c; --panel:#483442; --ink:#f5e9e7; --accent:#e7b5af; --line:#f5e9e735; --muted:#d0b9c3; --foot:#251925; --footink:#f5e9e7; --on:#301f2c; }
+body:is(.editorial-v2, .pdp, .storefront)[data-palette="slate"] { --bg:#202b31; --panel:#344249; --ink:#f2eade; --accent:#d2ae87; --line:#f2eade30; --muted:#bec5c1; --foot:#182229; --footink:#f2eade; --on:#202b31; }
 /* Homepage's final chapter is the occasion gallery. */
 body.editorial-v2 .catalog-order { display: none; }
 body.editorial-v2 main .editorial-occasions { margin-top: 54px; }
@@ -169,7 +169,7 @@ body.editorial-v2 .editorial-occasions .heading { display:flex; justify-content:
 }
 
 /* British florist inspired palette: linen, charcoal, forest and oxblood. */
-body:is(.editorial-v2, .pdp)[data-palette="bloom"] {
+body:is(.editorial-v2, .pdp, .storefront)[data-palette="bloom"] {
   --bg:#F9ECD7;
   --panel:#fffaf2;
   --ink:#262626;
@@ -192,7 +192,7 @@ body.editorial-v2[data-palette="bloom"] main .primary { background:#212C12; colo
 body.editorial-v2[data-palette="bloom"] .editorial-campaigns { background:#212C12; }
 body.editorial-v2[data-palette="bloom"] .info article { border-color:#212C1233; }
 
-body:is(.pdp, .editorial-v2)[data-palette] :is(.n-header, .n-footer) {
+body:is(.pdp, .editorial-v2, .storefront)[data-palette] :is(.n-header, .n-footer) {
   background: var(--foot);
   color: var(--footink);
   --bg: var(--foot);
@@ -208,3 +208,45 @@ body.pdp .canvas { background: var(--bg); color: var(--ink); }
 .pdp .pricebar { flex-wrap:nowrap; justify-content:flex-start; }
 .pdp .pricebar .pdp-usd { flex:0 0 auto; margin:0; }
 .pdp #availability { display:inline-block; padding:2px 10px; border:1px solid var(--line); border-radius:99px; background:var(--panel); color:var(--ink); font-size:.8rem; }
+
+body[data-theme][data-palette="fresco"] {
+  --bg:#f5e8dc; --panel:#fdf4eb; --ink:#392820; --muted:#71584a; --accent:#823c32;
+  --foot:#59312a; --footink:#fff8ef; --on:#fff8ef; --soft:#fdf4eb; --line:color-mix(in srgb,var(--ink) 23%,transparent);
+}
+
+body[data-theme][data-palette="ink"] {
+  --bg:#e9edf0; --panel:#f7f8f6; --ink:#202e3e; --muted:#536272; --accent:#344f6d;
+  --foot:#263d58; --footink:#fff8ef; --on:#fff8ef; --soft:#f7f8f6; --line:color-mix(in srgb,var(--ink) 23%,transparent);
+}
+
+body[data-theme][data-palette="iris"] {
+  --bg:#ede8f0; --panel:#faf5fa; --ink:#372d3e; --muted:#665a6b; --accent:#634a72;
+  --foot:#44354e; --footink:#fff8ef; --on:#fff8ef; --soft:#faf5fa; --line:color-mix(in srgb,var(--ink) 23%,transparent);
+}
+
+body.storefront {background:var(--bg);color:var(--ink)}
+body[data-theme] :is(button.primary,.btn.primary,.catalog-order) {background:var(--accent);color:var(--on);border-color:var(--accent)}
+body[data-theme] .n-cart-count {background:var(--footink);color:var(--foot)}
+body.editorial-v2 main :is(.editorial-collections,.editorial-occasions,.section:has(#featured)) {width:min(calc(100% - 40px),1080px);margin-inline:auto}
+body.editorial-v2 main :is(.editorial-occasions,.section:has(#featured)) {margin-block-start:clamp(48px,7vw,96px)}
+body.editorial-v2 main :is(.occasion-gallery,.editorial-campaigns) {gap:clamp(8px,1vw,14px);align-items:stretch;background:transparent}
+body.editorial-v2 .editorial-campaign:nth-child(n+3) {aspect-ratio:4/5;margin:0;transform:none}
+.pdp .work-gallery {min-width:0;align-self:start}
+.work-frames {display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;direction:rtl}
+.work-frames img {display:block;flex:0 0 100%;width:100%;min-width:0;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:start}
+.work-views {display:flex;gap:8px;margin-block-start:8px}
+.work-views button,.occasion-nav a {background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px 12px}
+#work-english {display:block;text-align:right;font:small-caps 1rem Georgia,serif;letter-spacing:.08em;color:var(--muted)}
+.pdp #intro {display:none}
+body.storefront .n-listing {max-width:1180px;margin:auto;padding:clamp(20px,4vw,60px)}
+.n-listing .plp-heading {border-bottom:1px solid var(--line);padding-block:24px}
+.n-listing .catalog-tile {border:0;border-radius:0;background:transparent}
+.n-listing .catalog-copy {padding-inline:0}
+.n-listing .catalog-tile img {aspect-ratio:4/3}
+.occasion-nav {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+@media(max-width:767px){
+ body.pdp[data-theme] .product {display:flex;flex-direction:column;gap:14px}
+ body.pdp .product > .work-gallery {order:-1;width:100%}
+ body.pdp .product > :is(.titleblock,.buy) {width:100%;margin:0}
+ .work-frames img {flex-basis:92%;width:92%}
+}

@@ -26,7 +26,7 @@
     page = "shop";
     flags();
     frame.srcdoc =
-      '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="assets/home_desktop.css"><link rel="stylesheet" href="assets/system.css"></head><body data-theme="' +
+      '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="assets/home_desktop.css"><link rel="stylesheet" href="assets/system.css"><link rel="stylesheet" href="assets/editorial-v2.css"></head><body class="storefront" data-theme="' +
       theme +
       '"><main id="shop" class="n-wrap"></main><script src="assets/shop.js"></script><script src="assets/shared.js"></script></body></html>'.replaceAll(
         "<\\/script>",

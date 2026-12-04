@@ -372,6 +372,8 @@
       "/collections/luxury/": { title: "کالکشن لوکس", allowed: ["preserved", "vase"] },
       "/occasions/birthday/": { title: "هدیه تولد", occasion: "birthday" },
       "/occasions/love/": { title: "هدیه عاشقانه و سالگرد", occasion: "love" },
+      "/occasions/funeral/": { title: "گل مراسم ختم", allowed: ["fresh","vase"] },
+      "/occasions/mothers-day/": { title: "هدیه روز مادر", allowed: ["fresh","preserved","choc"] },
       "/occasions/": { title: "مناسبت‌ها" },
       "/search/": { title: "نتایج جست‌وجو" },
     };
@@ -399,6 +401,7 @@
         <p class="plp-breadcrumb"><a href="/">خانه</a><span aria-hidden="true"> / </span>${escape(routeInfo.title)}</p>
         <h1>${escape(routeInfo.title)}</h1>
       </div>
+      ${path === '/occasions/' ? '<nav class="occasion-nav" aria-label="انتخاب مناسبت">' + Object.entries(routes).filter(([url]) => url.startsWith('/occasions/') && url !== path).map(([url,item]) => link(url,item.title)).join('') + '</nav>' : ''}
       <div class="plp-layout">
         <aside class="plp-sidebar" aria-label="فیلتر محصولات">
           <form id="filters" class="plp-filters">
